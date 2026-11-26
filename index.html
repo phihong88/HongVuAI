@@ -198,6 +198,7 @@
   .tile{padding:3px;display:flex;flex-direction:column;gap:3px;align-items:stretch;border-radius:8px;font-size:11.5px;line-height:1.2;min-width:0}
   .tile canvas{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px;background:#dfe2e6;display:block}
   .tile span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+  .tile{position:relative} .tile .tren{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:6px;background:rgba(0,0,0,.62);color:#fff;font-style:normal;font-size:13px;line-height:22px;text-align:center;display:none} .tile:hover .tren{display:block}
   .tile.on{background:var(--accent);border-color:var(--accent)}
   @media (max-width:860px){
     main{grid-template-columns:1fr;height:auto}
@@ -350,7 +351,7 @@
 @keyframes epspin{to{transform:rotate(360deg)}}
 </style>
 <style>
-#histBox{position:absolute;top:10px;right:10px;z-index:4;width:240px;padding:6px 8px 7px;border-radius:8px;background:rgba(28,30,34,.78);color:#e8eaee;font-size:11.5px;line-height:1.45;pointer-events:none;backdrop-filter:blur(4px)}
+#histBox{position:absolute;top:10px;right:10px;z-index:4;user-select:none;-webkit-user-select:none;width:240px;padding:6px 8px 7px;border-radius:8px;background:rgba(28,30,34,.78);color:#e8eaee;font-size:11.5px;line-height:1.45;pointer-events:none;backdrop-filter:blur(4px)}
 #histCv{display:block;width:224px;height:90px;border-radius:4px;background:rgba(0,0,0,.25)}
 #exifLine{display:flex;justify-content:space-between;gap:6px;margin-top:5px;font-variant-numeric:tabular-nums}
 #exifLine:empty{display:none}
@@ -358,6 +359,10 @@
 #exifName:empty{display:none}
 body.noHist #histCv{display:none}
 @media (max-width:820px){#histBox{display:none !important}}
+#histNav{position:absolute;top:10px;left:10px;z-index:6;display:none;gap:6px}
+#histNav button:disabled{opacity:.4}
+#histNav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:860px){#canvasWrap.has-img #histNav{display:flex}}
 </style>
 <style>
 nav .tab[hidden],.sec[hidden]{display:none !important}
@@ -388,6 +393,7 @@ nav .tab[hidden],.sec[hidden]{display:none !important}
   <section id="stage">
     <div id="canvasWrap">
       <div id="idView" hidden><div class="idBar"><div class="btns seg" id="idMode"><button data-m="one" class="on">Ảnh thẻ</button><button data-m="sheet">Tờ in</button></div><span class="idSp"></span><button id="idExpJpg">Xuất JPG</button><button id="idExpPdf">Xuất PDF</button><button id="idExpPsd">Xuất PSD</button></div><div id="idBody"></div></div>
+      <div id="histNav"><button class="ibtn" id="hnUndo" title="Hoàn tác (Ctrl+Z)" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="ibtn" id="hnRedo" title="Làm lại (Ctrl+Y)" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div>
       <div id="histBox" hidden><canvas id="histCv" width="240" height="96"></canvas><div id="exifLine"></div><div id="exifName"></div></div>
       <div id="cropBox" hidden><svg id="cropGuide" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i><i data-h="n"></i><i data-h="s"></i><i data-h="w"></i><i data-h="e"></i></div>
       <div id="drop">
@@ -534,6 +540,7 @@ nav .tab[hidden],.sec[hidden]{display:none !important}
           <h3>Da cơ thể</h3>
           <div class="row deskOnly" hidden title="AI tự dò và xóa mụn, nốt thâm, vết xước nhỏ trên cổ, vai, tay; kéo càng cao càng bắt cả nốt nhỏ, mờ"><span>Xóa khuyết điểm</span><input type="range" id="aiBlemB" min="0" max="100" value="0"><output></output></div>
           <div class="row deskOnly" title="AI làm mịn, xóa mụn, vết thâm trên cổ, vai, tay, lưng (cùng mô hình với Làm đẹp da mặt)"><span>Làm đẹp da</span><input type="range" id="abpnB" min="0" max="100" value="0"><output></output></div>
+          <div class="row" title="Làm đều nền da và tăng rõ vân da trên cổ, vai, tay, chân (giống Phục hồi chi tiết mặt); không đụng áo, tóc, nền"><span>Phục hồi chi tiết da</span><input type="range" id="bodyDet" min="0" max="100" value="0"><output></output></div>
           <div class="row"><span>Đều màu da</span><input type="range" id="evenB" min="0" max="100" value="0"><output></output></div>
           <div class="row"><span>Làm mịn</span><input type="range" id="smoothB" min="0" max="100" value="0"><output></output></div>
           <div class="row"><span>Sáng da</span><input type="range" id="brightB" min="0" max="100" value="0"><output></output></div>
@@ -886,13 +893,13 @@ nav .tab[hidden],.sec[hidden]{display:none !important}
         <div class="about">
           <img class="aboutLogo" alt="" src="data:image/png;base64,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">
           <div class="aboutName">HONGVU <span>AI</span></div>
-          <div class="aboutVer" id="aboutVer">Phiên bản 2.4.3 · 2026</div>
+          <div class="aboutVer" id="aboutVer">Phiên bản 2.5.0 · 2026</div>
           <dl>
             <dt>Tác giả</dt><dd>Phi Hồng</dd>
             <dt>SĐT / Zalo</dt><dd>0971318088</dd>
           </dl>
         </div>
-        <div class="sec" id="keyBox">
+        <div class="sec" id="keyBox" hidden>
           <h3>Kích hoạt phần mềm</h3>
           <div id="keyState" class="keyState"></div>
           <div class="keyRow"><input id="keyInput" placeholder="Nhập mã kích hoạt" autocomplete="off" spellcheck="false"><button class="primary" id="keyBtn">Kích hoạt</button></div>
@@ -1006,6 +1013,7 @@ function busy(on, text) {
    1. TẢI MÔ HÌNH AI
    ===================================================================== */
 async function createWithFallback(Cls, fileset, mk) {
+  if (DESK) { try { return await Cls.createFromOptions(fileset, mk('CPU')); } catch (e) { console.warn('CPU lỗi, thử GPU', e); } }
   try { return await Cls.createFromOptions(fileset, mk('GPU')); }
   catch (e) { console.warn('GPU không dùng được, chuyển sang CPU', e); return await Cls.createFromOptions(fileset, mk('CPU')); }
 }
@@ -1024,7 +1032,7 @@ function loadModels() {
           baseOptions: { modelAssetPath: POSE_MODEL, delegate: d }, runningMode: 'IMAGE', numPoses: 6, minPoseDetectionConfidence: 0.4 }));
       } catch (e) { console.warn('Không tải được mô hình dáng người', e); poseLM = null; }
       // Bộ tìm khuôn mặt nhỏ trong ảnh đông người + đoán giới tính / tuổi
-      try {
+      if (!DESK) try {
         faceapi = await import(FACEAPI_URL);
         try { await faceapi.tf.setBackend('webgl'); } catch (e) { await faceapi.tf.setBackend('cpu'); }
         await faceapi.tf.ready();
@@ -1049,24 +1057,29 @@ function loadModels() {
 /* =====================================================================
    2. BỘ LỌC CƠ BẢN (CPU, trên ảnh phân tích)
    ===================================================================== */
+let _bbTmp = null, _bbCol = null;
 function boxBlur1(src, dst, W, H, r) {
   r = Math.max(1, r | 0);
-  const tmp = new Float32Array(W * H), k = 1 / (2 * r + 1);
+  const N = W * H, k = 1 / (2 * r + 1);
+  if (!_bbTmp || _bbTmp.length < N) _bbTmp = new Float32Array(N);
+  if (!_bbCol || _bbCol.length < W) _bbCol = new Float64Array(W);
+  const tmp = _bbTmp, col = _bbCol;
+  // ngang: tổng trượt theo hàng
   for (let y = 0; y < H; y++) {
     const o = y * W; let s = 0;
-    for (let x = -r; x <= r; x++) s += src[o + Math.min(W - 1, Math.max(0, x))];
+    for (let x = -r; x <= r; x++) s += src[o + (x < 0 ? 0 : x >= W ? W - 1 : x)];
     for (let x = 0; x < W; x++) {
       tmp[o + x] = s * k;
-      s += src[o + Math.min(W - 1, x + r + 1)] - src[o + Math.max(0, x - r)];
+      const xa = x + r + 1, xb = x - r;
+      s += src[o + (xa >= W ? W - 1 : xa)] - src[o + (xb < 0 ? 0 : xb)];
     }
   }
-  for (let x = 0; x < W; x++) {
-    let s = 0;
-    for (let y = -r; y <= r; y++) s += tmp[Math.min(H - 1, Math.max(0, y)) * W + x];
-    for (let y = 0; y < H; y++) {
-      dst[y * W + x] = s * k;
-      s += tmp[Math.min(H - 1, y + r + 1) * W + x] - tmp[Math.max(0, y - r) * W + x];
-    }
+  // dọc: cộng dồn theo cột nhưng duyệt theo hàng (đọc bộ nhớ liền mạch → nhanh hơn nhiều)
+  col.fill(0, 0, W);
+  for (let y = -r; y <= r; y++) { const o = (y < 0 ? 0 : y >= H ? H - 1 : y) * W; for (let x = 0; x < W; x++) col[x] += tmp[o + x]; }
+  for (let y = 0; y < H; y++) {
+    const o = y * W, ya = y + r + 1, yb = y - r, oa = (ya >= H ? H - 1 : ya) * W, ob = (yb < 0 ? 0 : yb) * W;
+    for (let x = 0; x < W; x++) { dst[o + x] = col[x] * k; col[x] += tmp[oa + x] - tmp[ob + x]; }
   }
   return dst;
 }
@@ -1208,7 +1221,14 @@ void main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)
 const FS = `#version 300 es
 precision highp float; precision highp sampler3D;
 uniform sampler2D uOrig, uDelta, uOver, uSrc, uMg; uniform sampler3D uLut; uniform int uMgOn; uniform float uMgDeg;
-uniform vec2 uSize, uOut, uTileOff; uniform float uBufH; uniform float uK, uSplit, uSharp, uTex, uClar, uDehaze, uLodT, uLodC;
+uniform vec2 uSize, uOut, uTileOff; uniform float uBufH;
+float skinW(vec3 c) {
+  float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), d = mx - mn;
+  if (mx < 0.15 || c.r < mx - 1e-4 || d < 0.03) return 0.0;
+  float h = 60.0 * (c.g - c.b) / d, s = d / mx;
+  return smoothstep(-25.0, -5.0, h) * (1.0 - smoothstep(50.0, 65.0, h)) * smoothstep(0.05, 0.15, s) * (1.0 - smoothstep(0.75, 0.95, s));
+}
+uniform float uK, uSplit, uSharp, uTex, uClar, uDehaze, uLodT, uLodC;
 uniform vec3 uRot; uniform int uRotOn, uHdr; uniform float uPreGain;
 uniform sampler2D uMdb; uniform int uMdbOn, uMdbView; uniform vec3 uGeo;
 uniform sampler2D uMkA, uMkB, uMkV; uniform int uMkOn, uMkView;
@@ -1462,10 +1482,11 @@ function drawGL(opts = {}) {
   if (!S.GW) return;
   const { gl, u } = GL, p = readParams();
   gl.useProgram(GL.pr); gl.bindVertexArray(GL.vao);
-  const ow = gl.drawingBufferWidth, oh = gl.drawingBufferHeight;
+  const ow = opts.vw || gl.drawingBufferWidth, oh = opts.vh || gl.drawingBufferHeight;
   gl.viewport(0, 0, ow, oh);
   gl.uniform2f(u.uSize, S.GW, S.GH);
-  const tl = opts.tile;
+  // phóng to ≥100%: khung vẽ chỉ chứa vùng đang nhìn (S.vreg), vẽ đúng phần đó của ảnh
+  const vr = S.vreg, tl = opts.tile || (!opts.vw && vr && S.rs === 1 && ow === vr.bw && oh === vr.bh ? { x: vr.x, y: vr.y, W: S.GW, H: S.GH } : null);
   gl.uniform2f(u.uOut, tl ? tl.W : ow, tl ? tl.H : oh); gl.uniform2f(u.uTileOff, tl ? tl.x : 0, tl ? tl.y : 0); gl.uniform1f(u.uBufH, oh);
   gl.uniform1f(u.uK, S.GW / S.W);
   gl.uniform1i(u.uShowOrig, !opts.clean && (holding || bypass) ? 1 : 0);
@@ -1504,7 +1525,7 @@ function drawGL(opts = {}) {
   const rr = rotParams(); gl.uniform1i(u.uRotOn, rr ? 1 : 0); if (rr) gl.uniform3f(u.uRot, rr[0], rr[1], rr[2]);
   gl.uniform1i(u.uHdr, S.hdr ? 1 : 0); gl.uniform1f(u.uPreGain, S.hdr ? Math.pow(2, p.expRaw * 2) : 1);
   const mgOn = DESK && (p.abpn > 0 || p.abpnB > 0) && mgReady(p);
-  gl.uniform1i(u.uMgOn, mgOn ? 1 : 0); gl.uniform1f(u.uMgDeg, Math.min(1.35, Math.max(p.abpn, p.abpnB) * 1.35));
+  gl.uniform1i(u.uMgOn, mgOn ? 1 : 0); gl.uniform1f(u.uMgDeg, Math.min(1.2, Math.max(p.abpn, p.abpnB) * 1.2));   // ngưỡng: kéo hết thanh cũng không làm mịn quá tay (vết trắng)
   gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, GL.tMg);
   gl.uniform1i(u.uNW, ws.length);
   gl.uniform4fv(u.uWA, A); gl.uniform4fv(u.uWB, B);
@@ -1575,6 +1596,14 @@ function expo(v, m) {
 }
 
 // Ánh sáng và màu cơ bản (các thanh kéo của người dùng)
+// độ "giống màu da" theo sắc độ: đỏ–cam–vàng nhạt (kể cả má hồng, son), bão hoà vừa phải
+function skinHueW(r, g, b) {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  if (mx < 0.15 || r < mx - 1e-4 || d < 0.03) return 0;
+  const h = 60 * (g - b) / d, st = (x, a, b2) => { const t = Math.min(1, Math.max(0, (x - a) / (b2 - a))); return t * t * (3 - 2 * t); };
+  const sat = d / mx;
+  return st(h, -25, -5) * (1 - st(h, 50, 65)) * st(sat, 0.05, 0.15) * (1 - st(sat, 0.75, 0.95));
+}
 function basicColor(r, g, b, p) {
   r += p.temp * 0.07; b -= p.temp * 0.07; g -= p.tint * 0.05;
   if (p.exposure) { const m = Math.pow(2, p.exposure * 2); r = expo(r, m); g = expo(g, m); b = expo(b, m); }
@@ -2274,7 +2303,7 @@ function touchAI(it) {
   aiOrder.push(it);
   while (aiOrder.length > AI_MAX) { const o = aiOrder.shift(); if (o !== S.item) o.ai = null; }
 }
-const AI_KEYS = ['hairRm', 'abpnB', 'faceRestore', 'dbSmooth', 'contour', 'fsep', 'dbSmoothB', 'fsepB', 'teethY', 'aiBlemB', 'skinDet', 'eyeClean', 'eyeSharp', 'bgDim', 'bgPop', 'glow', 'wNlf', 'wLine', 'wBag', 'wChin', 'abpn', 'cloth', 'even', 'smooth', 'bright', 'eyes', 'eyeBig', 'slim', 'lipAmt', 'lipSat', 'teeth', 'skinTone', 'evenB', 'smoothB', 'brightB', 'dodge', 'burn', 'dodgeB', 'burnB',
+const AI_KEYS = ['hairRm', 'abpnB', 'bodyDet', 'faceRestore', 'dbSmooth', 'contour', 'fsep', 'dbSmoothB', 'fsepB', 'teethY', 'aiBlemB', 'skinDet', 'eyeClean', 'eyeSharp', 'bgDim', 'bgPop', 'glow', 'wNlf', 'wLine', 'wBag', 'wChin', 'abpn', 'cloth', 'even', 'smooth', 'bright', 'eyes', 'eyeBig', 'slim', 'lipAmt', 'lipSat', 'teeth', 'skinTone', 'evenB', 'smoothB', 'brightB', 'dodge', 'burn', 'dodgeB', 'burnB',
   'chin', 'faceW', 'nose', 'waist', 'arm', 'leg', 'legLen', 'blushAmt', 'shadowAmt', 'browF', 'browM', 'lipNatM', 'oilM'];
 const AI_FIELDS = ['feat', 'R', 'G', 'B', 'faceInfo', 'mainFw', 'segOK', 'skF', 'skB', 'skin', 'eye', 'lip', 'mouth', 'person', 'SLB', 'skinT', 'faceIdx', 'poses', 'DBm', 'blushM', 'shadowM', 'browM', 'bandSide', 'bandJaw',
   'SR', 'SG', 'SB', 'DR', 'DG', 'DB', 'ER', 'EG', 'EB', 'MR', 'MG', 'MB', 'cloth', 'CLb'];
@@ -3230,14 +3259,14 @@ async function applyAutoLight() {
    7. THÔNG SỐ VÀ TRẠNG THÁI CÁC THANH KÉO
    ===================================================================== */
 const HSL_KEYS = ['hsl_h_red', 'hsl_h_orange', 'hsl_h_yellow', 'hsl_h_green', 'hsl_h_aqua', 'hsl_h_blue', 'hsl_h_purple', 'hsl_h_magenta', 'hsl_s_red', 'hsl_s_orange', 'hsl_s_yellow', 'hsl_s_green', 'hsl_s_aqua', 'hsl_s_blue', 'hsl_s_purple', 'hsl_s_magenta', 'hsl_l_red', 'hsl_l_orange', 'hsl_l_yellow', 'hsl_l_green', 'hsl_l_aqua', 'hsl_l_blue', 'hsl_l_purple', 'hsl_l_magenta'];
-const SLIDERS = [...HSL_KEYS, 'hairRm', 'abpnB', 'faceRestore', 'dbSmooth', 'contour', 'cNgu', 'cLine', 'fsep', 'fsHi', 'fsLo', 'dbSmoothB', 'fsepB', 'fsHiB', 'fsLoB', 'clSm', 'clLg', 'teethY', 'aiBlemB', 'skinDet', 'eyeClean', 'eyeSharp', 'geoLens', 'geoV', 'geoH', 'bgDim', 'bgPop', 'glow', 'wNlf', 'wLine', 'wBag', 'wChin', 'aiBlemSens', 'aiBlemAmt', 'abpn', 'fsAmt', 'fsHP', 'fsGB', 'cloth', 'exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'filterAmt', 'temp', 'tint', 'vibrance', 'saturation', 'sharpen',
+const SLIDERS = [...HSL_KEYS, 'hairRm', 'abpnB', 'bodyDet', 'faceRestore', 'dbSmooth', 'contour', 'cNgu', 'cLine', 'fsep', 'fsHi', 'fsLo', 'dbSmoothB', 'fsepB', 'fsHiB', 'fsLoB', 'clSm', 'clLg', 'teethY', 'aiBlemB', 'skinDet', 'eyeClean', 'eyeSharp', 'geoLens', 'geoV', 'geoH', 'bgDim', 'bgPop', 'glow', 'wNlf', 'wLine', 'wBag', 'wChin', 'aiBlemSens', 'aiBlemAmt', 'abpn', 'fsAmt', 'fsHP', 'fsGB', 'cloth', 'exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'filterAmt', 'temp', 'tint', 'vibrance', 'saturation', 'sharpen',
   'even', 'smooth', 'bright', 'texture', 'eyes', 'eyeBig', 'slim', 'lipAmt', 'lipSat', 'teeth', 'skinTone', 'dtexture', 'clarity', 'dehaze',
   'evenB', 'smoothB', 'brightB', 'dodge', 'burn', 'dodgeB', 'burnB', 'grpNu', 'grpNam', 'grpTre', 'grpGia',
   'chin', 'faceW', 'nose', 'waist', 'arm', 'leg', 'legLen', 'blushAmt', 'shadowAmt', 'browF', 'browM', 'lipNatM', 'oilM'];
-const LOCAL_KEYS = new Set(['abpn', 'abpnB', 'faceRestore', 'dbSmooth', 'contour', 'cNgu', 'cLine', 'fsep', 'fsHi', 'fsLo', 'dbSmoothB', 'fsepB', 'fsHiB', 'fsLoB', 'clSm', 'clLg', 'teethY', 'skinDet', 'eyeClean', 'eyeSharp', 'wNlf', 'wLine', 'wBag', 'wChin', 'fsAmt', 'fsHP', 'fsGB', 'cloth', 'even', 'smooth', 'bright', 'texture', 'eyes', 'lipAmt', 'lipSat', 'teeth', 'skinTone', 'evenB', 'smoothB', 'brightB', 'dodge', 'burn', 'dodgeB', 'burnB', 'grpNu', 'grpNam', 'grpTre', 'grpGia',
+const LOCAL_KEYS = new Set(['abpn', 'abpnB', 'bodyDet', 'faceRestore', 'dbSmooth', 'contour', 'cNgu', 'cLine', 'fsep', 'fsHi', 'fsLo', 'dbSmoothB', 'fsepB', 'fsHiB', 'fsLoB', 'clSm', 'clLg', 'teethY', 'skinDet', 'eyeClean', 'eyeSharp', 'wNlf', 'wLine', 'wBag', 'wChin', 'fsAmt', 'fsHP', 'fsGB', 'cloth', 'even', 'smooth', 'bright', 'texture', 'eyes', 'lipAmt', 'lipSat', 'teeth', 'skinTone', 'evenB', 'smoothB', 'brightB', 'dodge', 'burn', 'dodgeB', 'burnB', 'grpNu', 'grpNam', 'grpTre', 'grpGia',
   'blushAmt', 'shadowAmt', 'browF', 'browM', 'lipNatM', 'oilM']);
 const TAB_KEYS = {
-  retouch: ['hairRm', 'abpnB', 'faceRestore', 'dbSmooth', 'contour', 'cNgu', 'cLine', 'fsep', 'fsHi', 'fsLo', 'dbSmoothB', 'fsepB', 'fsHiB', 'fsLoB', 'clSm', 'clLg', 'teethY', 'aiBlemB', 'skinDet', 'eyeClean', 'eyeSharp', 'wNlf', 'wLine', 'wBag', 'wChin', 'aiBlemSens', 'aiBlemAmt', 'abpn', 'fsAmt', 'fsHP', 'fsGB', 'cloth', 'even', 'smooth', 'bright', 'texture', 'eyes', 'teeth', 'skinTone', 'evenB', 'smoothB', 'brightB', 'dodge', 'burn', 'dodgeB', 'burnB', 'grpNu', 'grpNam', 'grpTre', 'grpGia'],
+  retouch: ['hairRm', 'abpnB', 'bodyDet', 'faceRestore', 'dbSmooth', 'contour', 'cNgu', 'cLine', 'fsep', 'fsHi', 'fsLo', 'dbSmoothB', 'fsepB', 'fsHiB', 'fsLoB', 'clSm', 'clLg', 'teethY', 'aiBlemB', 'skinDet', 'eyeClean', 'eyeSharp', 'wNlf', 'wLine', 'wBag', 'wChin', 'aiBlemSens', 'aiBlemAmt', 'abpn', 'fsAmt', 'fsHP', 'fsGB', 'cloth', 'even', 'smooth', 'bright', 'texture', 'eyes', 'teeth', 'skinTone', 'evenB', 'smoothB', 'brightB', 'dodge', 'burn', 'dodgeB', 'burnB', 'grpNu', 'grpNam', 'grpTre', 'grpGia'],
   shape: ['slim', 'chin', 'faceW', 'nose', 'eyeBig', 'waist', 'arm', 'leg', 'legLen'],
   makeup: ['lipAmt', 'lipSat', 'blushAmt', 'shadowAmt', 'browF', 'browM', 'lipNatM', 'oilM'],
   light: [...HSL_KEYS, 'bgDim', 'bgPop', 'glow', 'exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'temp', 'tint', 'vibrance', 'saturation', 'sharpen', 'dtexture', 'clarity', 'dehaze'],
@@ -3295,7 +3324,7 @@ function readParams() {
   // một thanh "Làm mịn da với Dodge & Burn" = Dodge + Burn cùng lúc
   o.dodge = Math.max(o.dodge, o.dbSmooth); o.burn = Math.max(o.burn, o.dbSmooth * 0.9);
   o.dodgeB = Math.max(o.dodgeB, o.dbSmoothB); o.burnB = Math.max(o.burnB, o.dbSmoothB * 0.9);
-  o.skinAI = DESK ? o.abpn * 0.55 : o.abpn;   // Làm đẹp da: bản máy tính dùng mô hình AI ABPN cho từng khuôn mặt + lớp tách tần số nhẹ cho cổ, mặt nhỏ
+  o.skinAI = DESK ? Math.min(0.5, o.abpn * 0.55) : Math.min(0.85, o.abpn);   // có ngưỡng, tránh làm trắng chỗ khuyết điểm   // Làm đẹp da: bản máy tính dùng mô hình AI ABPN cho từng khuôn mặt + lớp tách tần số nhẹ cho cổ, mặt nhỏ
   o.hslOn = HSL_KEYS.some(k => o[k] !== 0);
   o.expRaw = o.exposure; if (S.hdr) o.exposure = 0;   // ảnh RAW: phơi sáng làm trên dữ liệu 16-bit trước khi nén vùng sáng
   o.grp = { nu: o.grpNu, nam: o.grpNam, tre: o.grpTre, gia: o.grpGia };
@@ -3324,7 +3353,7 @@ function computeLocal() {
     if (q.cloth > 0) ensureCloth();
     if (q.contour > 0) ensureContour();
     if (q.dodge > 0 || q.burn > 0) ensureDbEx();
-    if (q.fsep > 0 || q.fsepB > 0) ensureFS({ fsHP: 0.22, fsGB: 0.3 });
+    if (q.fsep > 0 || q.fsepB > 0 || q.bodyDet > 0) ensureFS({ fsHP: 0.22, fsGB: 0.3 });
     for (const k in WRK) if (q[k] > 0) ensureWrk(k);
     if (q.fsAmt > 0 && S.item && S.item.fsEdit) ensureFS(q);
     if (q.skinAI > 0) { ensureFS({ fsHP: 0.22, fsGB: 0.3 }); ensureSpk(); }
@@ -3352,7 +3381,7 @@ function computeLocal() {
   const FSE = p.fsAmt > 0 && S.item && S.item.fsEdit && S.FS ? S.item.fsEdit : null, FS = S.FS;
   const SKA = p.skinAI > 0 && S.FS ? p.skinAI : 0, featM = S.feat;
   const WL = Object.keys(WRK).filter(k => p[k] > 0 && S.WRKc && S.WRKc[k]).map(k => [S.WRKc[k], p[k] * (k === 'wLine' ? 1.1 : k === 'wChin' ? 0.7 : 1) * (DESK && WRK_AI.includes(k) ? 0.4 : 1)]);
-  if (!anySkin && !SKA && !anyLip && !anyMk && !CLb && !FSE && !WL.length && ey <= 0 && !(p.eyeClean > 0) && !(p.eyeSharp > 0) && !(p.skinDet > 0) && !(p.contour > 0) && !(p.fsep > 0) && !(p.fsepB > 0) && !spots.length) { S.hasDelta = false; return; }
+  if (!anySkin && !SKA && !anyLip && !anyMk && !CLb && !FSE && !WL.length && ey <= 0 && !(p.eyeClean > 0) && !(p.eyeSharp > 0) && !(p.skinDet > 0) && !(p.bodyDet > 0) && !(p.contour > 0) && !(p.fsep > 0) && !(p.fsepB > 0) && !spots.length) { S.hasDelta = false; return; }
   const LR = new Float32Array(N), LG = new Float32Array(N), LB = new Float32Array(N), HF = new Float32Array(N);
   for (let i = 0; i < N; i++) {
     let r = R[i], g = G[i], b = B[i], hf = 0;
@@ -3493,6 +3522,11 @@ function computeLocal() {
       if (hi > 0.003) hf = Math.min(hf, 0) - hi * 0.8;
     }
     if (p.skinDet > 0) { const w = skF[i] * gk * (featM ? 1 - featM[i] : 1); if (w > 0.01) hf = Math.min(hf, 0) - w * p.skinDet * 0.9; }   // Chi tiết da: làm nét vân da ở độ phân giải đầy đủ
+    if (p.bodyDet > 0 && skB[i] > 0.01) {   // Phục hồi chi tiết da cơ thể: như phục hồi mặt — nền da (tần số thấp) đều lại, vân da (tần số cao) rõ hơn
+      const w = skB[i] * gk * p.bodyDet;
+      if (S.FS) { const bl = Math.abs(0.299 * FS[0][i] + 0.587 * FS[1][i] + 0.114 * FS[2][i]) / 0.05, k = Math.min(0.7, w * 0.7) / (1 + bl * bl); r -= FS[0][i] * k; g -= FS[1][i] * k; b -= FS[2][i] * k; }
+      hf = Math.min(hf, 0) - w * 0.95;
+    }
     LR[i] = r; LG[i] = g; LB[i] = b; HF[i] = hf;
   }
   for (const s of spots) heal(LR, LG, LB, HF, W, H, s.x, s.y, s.r);
@@ -3727,11 +3761,20 @@ function syncHealed(box, gpuOnly, workOnly) {
     if (S.R) { S.R[i] = part[j] / 255; S.G[i] = part[j + 1] / 255; S.B[i] = part[j + 2] / 255; }
   }
   // bộ lọc da tính lại khi cần
-  const clear = { SR: null, SG: null, SB: null, DR: null, DG: null, DB: null, ER: null, EG: null, EB: null, MR: null, MG: null, MB: null, SLB: null, DBm: null, CLb: null };
+  const clear = { FS: null, SPK: null, SR: null, SG: null, SB: null, DR: null, DG: null, DB: null, ER: null, EG: null, EB: null, MR: null, MG: null, MB: null, SLB: null, DBm: null, CLb: null };
   S.WRKc = null; Object.assign(S, clear); if (it.ai) Object.assign(it.ai, clear);
   thumbSrc = null; dirtyLocal = true; requestRender();
 }
 // Dựng lại ảnh đã sửa từ ảnh gốc + toàn bộ nét cọ (dùng khi mở ảnh, hoàn tác, xóa hết)
+// chữ ký các nét xóa khuyết điểm thủ công: đổi nét → các lớp làm đẹp da AI tính lại trên ảnh đã xóa
+const spotIds = new WeakMap(); let spotIdN = 0;
+function spotSig() { return S.spots.map(st => { let i = spotIds.get(st); if (!i) spotIds.set(st, i = ++spotIdN); return i; }).join(','); }
+let skinChainT = 0;
+function skinChainAfterSpots() {   // sau khi xóa/hoàn tác nét thủ công: tính lại làm đẹp da trên ảnh đã xóa (chờ tay dừng một chút)
+  S.FS = null; S.SPK = null; dirtyLocal = true; requestRender();
+  clearTimeout(skinChainT);
+  skinChainT = setTimeout(() => { if (!S.item) return; if (DESK && faceRestoreAmt() > 0) { S.aiBlemKey = ''; syncAiBlem(); } S.mgKey = null; requestRender(); }, 900);
+}
 async function rebuildHeal(force) {
   if (!S.src) return;
   const ak = aiBlemKey();
@@ -3743,10 +3786,14 @@ async function rebuildHeal(force) {
   S.aiBlemKey = ak; const boxes = [];
   if (ak && S.item && S.item.aiBlem && $('#aiBlemOn').checked) { applyAiBlemLayer(getHealCtx()); for (const L of S.item.aiBlem) boxes.push(L.rect.slice()); }
   if (ak && S.item && S.item.aiBlemB && +$('#aiBlemB').value > 0) { applyAiBlemBodyLayer(getHealCtx()); for (const L of S.item.aiBlemB) boxes.push(L.rect.slice()); }
-  if (ak && S.item && S.item.hrm && /(^|\|)H/.test(ak)) { applyHairRmLayer(getHealCtx()); for (const L of S.item.hrm) boxes.push(L.rect.slice()); }
-  if (ak && S.item && S.item.cf && /(^|\|)F/.test(ak)) { applyFaceRestoreLayer(getHealCtx()); for (const L of S.item.cf) boxes.push(L.rect.slice()); }
-  if (ak && S.item && S.item.wrk) { applyWrinkleLayer(getHealCtx()); for (const L of S.item.wrk) boxes.push(L.rect.slice()); }
+  // xóa khuyết điểm thủ công làm TRƯỚC; các lớp làm đẹp da AI tính tiếp trên ảnh đã xóa (không trả lại khuyết điểm)
   for (const st of S.spots) { const b = applyStroke(st); if (b) boxes.push(b); }
+  if (ak && S.item && S.item.hrm && /(^|\|)H/.test(ak)) { applyHairRmLayer(getHealCtx()); for (const L of S.item.hrm) boxes.push(L.rect.slice()); }
+  if (ak && S.item && /(^|\|)F/.test(ak)) {
+    if (!S.item.cf || S.item.cfSig !== spotSig()) { const it0 = S.item, cv0 = S.healCv; it0.cf = null; await computeFaceRestore(it0, cv0); if (S.item !== it0 || S.healCv !== cv0) { busy(false); return; } }
+    if (S.item.cf) { applyFaceRestoreLayer(getHealCtx()); for (const L of S.item.cf) boxes.push(L.rect.slice()); }
+  }
+  if (ak && S.item && S.item.wrk) { applyWrinkleLayer(getHealCtx()); for (const L of S.item.wrk) boxes.push(L.rect.slice()); }
   if (S.hdr && S.item && S.item.hdrData) {
     // ảnh 16-bit: nạp lại dữ liệu gốc, chỉ ghi đè những vùng đã sửa
     const { gl } = GL, hd = S.item.hdrData;
@@ -3798,7 +3845,7 @@ async function restoreSnap(sn) {
   }
   if (JSON.stringify(sn.crop || null) !== JSON.stringify(S.crop || null) || (sn.rot || 0) !== (S.rot || 0)) { S.crop = sn.crop ? { ...sn.crop } : null; S.rot = sn.rot || 0; if (S.item) { S.item.crop = S.crop; S.item.rot = S.rot; } fitView(); }
   setSliderState(sn.st);
-  if (spotsChanged) { if (!fastSpots(sn.spots)) { S.spots = sn.spots.map(x => x); await rebuildHeal(); } updateSpotBtns(); }
+  if (spotsChanged) { if (!fastSpots(sn.spots)) { S.spots = sn.spots.map(x => x); await rebuildHeal(); } updateSpotBtns(); skinChainAfterSpots(); }
   dirtyLocal = true; dirtyLut = true; requestRender();
   if (needsAI()) ensureAI();
   restoring = false;
@@ -3810,6 +3857,11 @@ async function undoHist() {
   await restoreSnap(it.hist[it.hist.length - 1]);
   $('#info').textContent = `Đã hoàn tác (còn ${it.hist.length - 1} bước)`;
 }
+function histNavUpd() { const it = S.item; $('#hnUndo').disabled = !(it && it.hist && it.hist.length > 1); $('#hnRedo').disabled = !(it && it.fut && it.fut.length); }
+['pointerdown', 'mousedown', 'touchstart', 'wheel'].forEach(ev => $('#histNav').addEventListener(ev, e => e.stopPropagation(), { passive: true }));
+$('#hnUndo').addEventListener('click', e => { e.stopPropagation(); undoHist().then(histNavUpd); });
+$('#hnRedo').addEventListener('click', e => { e.stopPropagation(); redoHist().then(histNavUpd); });
+setInterval(histNavUpd, 400);
 async function redoHist() {
   const it = S.item; if (!it || !it.fut || !it.fut.length) { $('#info').textContent = 'Không có bước nào để làm lại'; return; }
   const sn = it.fut.pop(); it.hist.push(sn);
@@ -3946,7 +3998,7 @@ async function addStroke(st) {
   if (before) patchHist.set(st, { x: px0, y: py0, before, after: ctx.getImageData(px0, py0, px1 - px0, py1 - py0) });
   if (box) syncHealed(box);
   $('#info').textContent = infoText();
-  updateSpotBtns(); markEdited(); commitHist();
+  updateSpotBtns(); markEdited(); commitHist(); skinChainAfterSpots();
 }
 
 // ----- Tự tìm mụn, vết thâm trên da mặt -----
@@ -4256,7 +4308,7 @@ async function canvasBlob() {
     for (let i = 3; i < im.data.length; i += 4) im.data[i] = a.data[i - 3];
     cx.putImageData(im, 0, 0);
     const png = await new Promise(res => cropCanvas(c).toBlob(res, 'image/png'));
-    S.rs = 0; applyView(); drawGL();
+    S.rs = 0; S.vreg = null; applyView(); drawGL();
     return png;
   }
   let out = $('#view');
@@ -4273,7 +4325,7 @@ async function canvasBlob() {
     out = big;
   } else { drawGL({ clean: true }); GL.gl.finish(); }
   const blob = await new Promise(res => cropCanvas(out).toBlob(res, 'image/jpeg', 0.95));
-  S.rs = 0; applyView(); drawGL();
+  S.rs = 0; S.vreg = null; applyView(); drawGL();
   return await withSrgbIcc(blob);
 }
 // Nhúng hồ sơ màu sRGB vào JPEG để iPhone, Mac, Zalo, Facebook hiển thị đúng màu
@@ -4439,24 +4491,50 @@ const cssW = () => S.GW / dpr(), cssH = () => S.GH / dpr();
 function applyView() {
   const v = $('#view');
   // Khi xem nhỏ hơn 100%: card đồ họa vẽ đúng kích thước đang xem (thu nhỏ mượt, không gắt);
-  // khi zoom từ 100% trở lên: vẽ đủ điểm ảnh gốc
-  const rs = V.s >= 1 ? 1 : Math.min(1, Math.round(V.s * 200) / 200 || 0.005);
-  if (S.rs !== rs && S.GW) {
-    S.rs = rs;
-    const [bw, bh] = setCanvasSize(Math.max(1, Math.round(S.GW * rs)), Math.max(1, Math.round(S.GH * rs)));
-    S.bufW = bw; S.bufH = bh;
-    requestRender();
+  // khi zoom từ 100% trở lên: chỉ vẽ vùng đang nhìn thấy (đủ điểm ảnh gốc) + một ít lề để kéo xem mượt
+  const rs = V.s >= 1 ? 1 : Math.min(1, Math.round(V.s * 200) / 200 || 0.005), k = dpr();
+  if (rs === 1 && S.GW) {
+    const wr = wrap.getBoundingClientRect();
+    let vx0 = Math.max(0, -V.tx * k / V.s), vy0 = Math.max(0, -V.ty * k / V.s), vx1 = Math.min(S.GW, (wr.width - V.tx) * k / V.s), vy1 = Math.min(S.GH, (wr.height - V.ty) * k / V.s);
+    if (vx1 <= vx0) { vx0 = 0; vx1 = S.GW; } if (vy1 <= vy0) { vy0 = 0; vy1 = S.GH; }
+    const c = S.vreg, gl = GL.gl;
+    const inside = c && S.rs === 1 && c.GW === S.GW && c.GH === S.GH && gl.drawingBufferWidth === c.bw && gl.drawingBufferHeight === c.bh && vx0 >= c.x && vy0 >= c.y && vx1 <= c.x + c.bw && vy1 <= c.y + c.bh;
+    if (!inside) {
+      let mw = (vx1 - vx0) * 0.3, mh = (vy1 - vy0) * 0.3;
+      const cap = 12e6, area = (vx1 - vx0 + 2 * mw) * (vy1 - vy0 + 2 * mh);
+      if (area > cap) { const f = Math.max(0, (Math.sqrt(cap / ((vx1 - vx0) * (vy1 - vy0))) - 1) / 0.6); mw *= f; mh *= f; }
+      const x = Math.max(0, Math.floor((vx0 - mw) / 32) * 32), y = Math.max(0, Math.floor((vy0 - mh) / 32) * 32);
+      const x1 = Math.min(S.GW, Math.ceil((vx1 + mw) / 32) * 32), y1 = Math.min(S.GH, Math.ceil((vy1 + mh) / 32) * 32);
+      S.rs = 1; S.vreg = { x, y, bw: x1 - x, bh: y1 - y, GW: S.GW, GH: S.GH };
+      const [bw, bh] = setCanvasSize(S.vreg.bw, S.vreg.bh); S.bufW = bw; S.bufH = bh;
+      requestRender();
+    }
+    const g = S.vreg;
+    v.style.width = g.bw / k + 'px'; v.style.height = g.bh / k + 'px';
+    v.style.transform = `translate(${V.tx + g.x / k * V.s}px,${V.ty + g.y / k * V.s}px) scale(${V.s})`;
+  } else {
+    if (S.rs !== rs && S.GW) {
+      S.rs = rs; S.vreg = null;
+      const [bw, bh] = setCanvasSize(Math.max(1, Math.round(S.GW * rs)), Math.max(1, Math.round(S.GH * rs)));
+      S.bufW = bw; S.bufH = bh;
+      requestRender();
+    }
+    const kk = rs || 1;
+    v.style.width = cssW() * kk + 'px'; v.style.height = cssH() * kk + 'px';
+    v.style.transform = `translate(${V.tx}px,${V.ty}px) scale(${V.s / kk})`;
   }
-  const k = rs || 1;
-  v.style.width = cssW() * k + 'px'; v.style.height = cssH() * k + 'px';
-  v.style.transform = `translate(${V.tx}px,${V.ty}px) scale(${V.s / k})`;
   $('#zoomPct').textContent = Math.round(V.s * 100) + '%';
   placeHandle(); applyCropView();
+}
+// vị trí & kích thước cả bức ảnh trên màn hình (khung vẽ có thể chỉ chứa vùng đang nhìn)
+function imgRect() {
+  const w = wrap.getBoundingClientRect(), left = w.left + V.tx, top = w.top + V.ty, width = S.GW / dpr() * V.s, height = S.GH / dpr() * V.s;
+  return { left, top, width, height, right: left + width, bottom: top + height, x: left, y: top };
 }
 // ----- Cắt ảnh: khung kéo trên ảnh; khi xong ảnh hiển thị và xuất đúng vùng cắt -----
 let cropMode = false, cropRatio = 0, cropDrag = null;
 const cropShown = () => !!(S.crop && !cropMode);
-function viewRectInWrap() { const v = $('#view').getBoundingClientRect(), w = wrap.getBoundingClientRect(); return { x: v.left - w.left, y: v.top - w.top, w: v.width, h: v.height }; }
+function viewRectInWrap() { const v = imgRect(), w = wrap.getBoundingClientRect(); return { x: v.left - w.left, y: v.top - w.top, w: v.width, h: v.height }; }
 function applyCropView() {
   const v = $('#view'), c = S.crop;
   v.style.clipPath = c && !cropMode ? `inset(${c.y * 100}% ${(1 - c.x - c.w) * 100}% ${(1 - c.y - c.h) * 100}% ${c.x * 100}%)` : '';
@@ -4569,7 +4647,7 @@ function geoMap(x, y) {
   qx *= k; qy *= k; qx *= 1 + g[1] * qy; qy *= 1 + g[2] * qx; const n = 1 + Math.abs(g[1]) + Math.abs(g[2]); return [cx + qx / n * cx, cy + qy / n * cy];
 }
 function rotMap(x, y) { const r = rotParams(); if (!r) return geoMap(x, y); const dx = (x - S.GW / 2) / r[2], dy = (y - S.GH / 2) / r[2]; return geoMap(S.GW / 2 + r[0] * dx - r[1] * dy, S.GH / 2 + r[1] * dx + r[0] * dy); }
-function screenToImg(e) { const rect = $('#view').getBoundingClientRect(); return rotMap((e.clientX - rect.left) * S.GW / rect.width, (e.clientY - rect.top) * S.GH / rect.height); }
+function screenToImg(e) { const rect = imgRect(); return rotMap((e.clientX - rect.left) * S.GW / rect.width, (e.clientY - rect.top) * S.GH / rect.height); }
 function toImg(e) {
   let [x, y] = screenToImg(e);
   if (S.liq && S.liqUsed) { const d = liqAt(x, y); x += d[0]; y += d[1]; }
@@ -4762,7 +4840,7 @@ $('#liqClear').addEventListener('click', clearLiquify);
 function showBrush(e) {
   const mkB = mkActive() && mkCur() && mkCur().type === 'brush';
   if ((!healMode && !liqMode && !beMode && !mdbMode && !mkB) || !S.GW || spaceDown) { brushEl.style.display = 'none'; return; }
-  const wr = wrap.getBoundingClientRect(), rect = $('#view').getBoundingClientRect();
+  const wr = wrap.getBoundingClientRect(), rect = imgRect();
   const dpx = (mkB && !mdbMode && !healMode && !liqMode ? mkR() : mdbMode ? mdbR() : beMode ? beR() : liqMode ? liqR() : brushR()) * 2 * rect.width / S.GW;
   brushEl.style.background = mdbMode ? 'radial-gradient(circle closest-side, rgba(255,255,255,.28) ' + Math.round((1 - +$('#mdbSoft').value / 100) * 100) + '%, rgba(255,255,255,0) 100%)' : '';
   Object.assign(brushEl.style, { display: 'block', left: (e.clientX - wr.left) + 'px', top: (e.clientY - wr.top) + 'px', width: dpx + 'px', height: dpx + 'px' });
@@ -4832,7 +4910,7 @@ wrap.addEventListener('pointerdown', e => {
   }
   if (healMode && e.button === 0 && !spaceDown) {
     const [x, y] = toImg(e);
-    paint = { st: { pts: [[x, y]], r: brushR() }, wr: wrap.getBoundingClientRect(), rect: $('#view').getBoundingClientRect(), ws: buildWarps(readParams(), S.GW / S.W) };
+    paint = { st: { pts: [[x, y]], r: brushR() }, wr: wrap.getBoundingClientRect(), rect: imgRect(), ws: buildWarps(readParams(), S.GW / S.W) };
     clearPaint(); paintDot(e);
     wrap.setPointerCapture(e.pointerId); return;
   }
@@ -4926,7 +5004,7 @@ window.addEventListener('keydown', e => {
 function brushResize(up, n = 1) {
   const el = mdbMode ? $('#mdbSize') : beMode ? $(BT[beTarget].size) : liqMode ? $('#liqSize') : $('#healSize');
   for (let k = 0; k < n; k++) { const v = +el.value; el.value = Math.max(+el.min, Math.min(+el.max, up ? Math.max(v + 1, v * 1.12) : Math.min(v - 1, v / 1.12))); }
-  syncOutputs(); brushEl.style.width = brushEl.style.height = ((mdbMode ? mdbR() : beMode ? beR() : liqMode ? liqR() : brushR()) * 2 * $('#view').getBoundingClientRect().width / S.GW) + 'px';
+  syncOutputs(); brushEl.style.width = brushEl.style.height = ((mdbMode ? mdbR() : beMode ? beR() : liqMode ? liqR() : brushR()) * 2 * imgRect().width / S.GW) + 'px';
 }
 // Space: bấm nhanh = zoom vào/ra (như Lightroom); giữ Space + kéo = di chuyển ảnh. Q = bật/tắt cọ xóa mụn
 let spaceT = 0, spaceUsed = false;
@@ -5245,7 +5323,7 @@ function mkOvKick() { if (!mkOvRaf) mkOvRaf = requestAnimationFrame(mkOvTick); }
 const svgEl = (t, a) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); return e; };
 let mkOvSig = '';
 function mkOvDraw() {
-  const m = mkCur(), rect = $('#view').getBoundingClientRect(), g = m.g; if (!g) { if (mkOvSig) { $('#mkOvG').innerHTML = ''; $('#mkOvH').innerHTML = ''; mkOvSig = ''; } return; }
+  const m = mkCur(), rect = imgRect(), g = m.g; if (!g) { if (mkOvSig) { $('#mkOvG').innerHTML = ''; $('#mkOvH').innerHTML = ''; mkOvSig = ''; } return; }
   const sig = JSON.stringify([g, m.feather, rect.left, rect.top, rect.width, rect.height, S.rot || 0]); if (sig === mkOvSig) return; mkOvSig = sig;
   const cr = $('#mkClipR'); cr.setAttribute('x', rect.left); cr.setAttribute('y', rect.top); cr.setAttribute('width', rect.width); cr.setAttribute('height', rect.height);
   const G = $('#mkOvG'), H = $('#mkOvH'); G.innerHTML = ''; H.innerHTML = '';
@@ -5593,6 +5671,12 @@ function buildFilterButtons() {
       t.innerHTML = `<canvas data-f="${k}" width="96" height="72"></canvas><span></span>`;
       t.querySelector('span').textContent = name;
       t.addEventListener('click', () => { setFilter(k); markEdited(); });
+      const F = FILTERS[k];
+      if (F && (F.user || (F.shared && me && F.ownerUid === me))) {   // màu của mình: có nút đổi tên
+        const ed = document.createElement('i'); ed.className = 'tren'; ed.title = 'Đổi tên màu'; ed.textContent = '✎';
+        ed.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); renameColor(k); });
+        t.appendChild(ed); t.addEventListener('dblclick', e => { e.preventDefault(); renameColor(k); });
+      }
       tiles.appendChild(t);
     }
     det.appendChild(tiles);
@@ -5646,7 +5730,7 @@ async function restoreColors() {
 }
 const shMine = g => (window.shareApi && window.shareApi.mineKeys) ? window.shareApi.mineKeys(g) : [];
 async function renameColorGroup(g) {
-  const nn = (prompt('Đổi tên nhóm màu:', g) || '').trim().slice(0, 40);
+  const nn = ((await askText('Đổi tên nhóm màu', g)) || '').trim().slice(0, 40);   // hộp nhập riêng (bản Windows không có prompt)
   if (!nn || nn === g) return;
   const keys = [], sh = shMine(g);
   for (const [k, f] of Object.entries(FILTERS)) if (f.user && f.group === g) { f.group = nn; keys.push(k); }
@@ -5654,6 +5738,14 @@ async function renameColorGroup(g) {
   buildFilterButtons();
   if (keys.length) try { const all = await colTx('readonly', st => st.getAll()) || []; await colPut(all.filter(r => keys.includes(r.key)).map(r => ({ ...r, group: nn }))); } catch (e) {}
   if (sh.length) try { await window.shareApi.rename(sh.map(k => k.slice(3)), nn); } catch (e) { alert('Không đổi được tên trên máy chủ: ' + e.message); }
+}
+async function renameColor(k) {
+  const F = FILTERS[k]; if (!F) return;
+  const nn = ((await askText('Đổi tên màu', F.name)) || '').trim().slice(0, 40);
+  if (!nn || nn === F.name) return;
+  if (F.user) { F.name = nn; try { const r = await colTx('readonly', st => st.get(k)); if (r) await colPut([{ ...r, name: nn }]); } catch (e) {} }
+  else if (F.shared) { try { await window.shareApi.renameColor(k.slice(3), nn); F.name = nn; } catch (e) { alert('Không đổi được tên trên máy chủ: ' + e.message); return; } }
+  buildFilterButtons();
 }
 async function deleteColorGroup(g) {
   const keys = Object.keys(FILTERS).filter(k => FILTERS[k].user && FILTERS[k].group === g), sh = shMine(g);
@@ -5855,6 +5947,7 @@ window.shareApi = { uid: null, name: '', noAuth: !FIREBASE_CONFIG.apiKey, failed
     }
     return ids;
   };
+  api.renameColor = async (id, name) => { const bt = Fs.writeBatch(db); bt.update(Fs.doc(db, 'sharedColors', id), { name }); await bt.commit(); };
   api.rename = async (ids, group) => { const bt = Fs.writeBatch(db); ids.forEach(id => bt.update(Fs.doc(db, 'sharedColors', id), { group })); await bt.commit(); };
   api.remove = async ids => { const bt = Fs.writeBatch(db); ids.forEach(id => { bt.delete(Fs.doc(db, 'sharedColors', id)); bt.delete(Fs.doc(db, 'sharedColorData', id)); }); await bt.commit(); };
   api.waitFor = (id, ms = 12000) => new Promise(res => { const t0 = Date.now(); const iv = setInterval(() => { if (FILTERS['sh_' + id] || Date.now() - t0 > ms) { clearInterval(iv); res(!!FILTERS['sh_' + id]); } }, 200); });
@@ -5971,6 +6064,7 @@ function mgReady(p) {
   if (!it) return false;
   const needF = p.abpn > 0 && faces.length > 0, needB = p.abpnB > 0;
   if (!needF && !needB) return false;
+  if ((it.abpn || it.abpnB) && it.abpnSig !== spotSig() && !abpnJob) { it.abpn = null; it.abpnB = null; S.mgKey = null; }   // nét xóa tay đã đổi
   if ((needF && (!it.abpn || faces.some((f, i) => !it.abpn[i]))) || (needB && !it.abpnB)) { if (!abpnJob) ensureAbpn(); return false; }
   const key = faces.map(f => p.grp[f.cat] ?? 1).join(',') + '|' + S.W + '|' + (needF ? p.abpn : 0) + '|' + (needB ? p.abpnB : 0) + '|' + (it.abpnB ? it.abpnB.length : -1);
   if (S.mgKey !== key) buildMg(p, key);
@@ -5993,13 +6087,14 @@ function ensureAbpn() {
   const wantF = +$('#abpn').value > 0, wantB = +$('#abpnB').value > 0; if (!wantF && !wantB) return null;
   abpnJob = (async () => {
     if (!S.R) await ensureAI();
-    const it = S.item, faces = S.R ? S.faceInfo || [] : [];
+    const it = S.item, faces = S.R ? S.faceInfo || [] : [], sig = spotSig();
+    it.abpnSig = sig;
     const src = S.healCv || S.src, c = document.createElement('canvas'); c.width = c.height = 512;
     const cx = c.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingQuality = 'high';
     const run = async rect => { cx.clearRect(0, 0, 512, 512); cx.drawImage(src, rect[0], rect[1], rect[2], rect[3], 0, 0, 512, 512); return abpnNeutral(await DESK.abpnMg({ rgba: cx.getImageData(0, 0, 512, 512).data })); };
     if (wantF && faces.length) {
       it.abpn ||= {};
-      if (faces.some((f, i) => !it.abpn[i])) { const c2 = await aiExtraLoad(it, 'abpn2'); if (c2 && c2.length === faces.length) c2.forEach((a, i) => { if (!it.abpn[i]) it.abpn[i] = { rect: a.rect, mg: a.mg ? dqMap(a.mg) : null }; }); }
+      if (faces.some((f, i) => !it.abpn[i]) && !S.spots.length) { const c2 = await aiExtraLoad(it, 'abpn2'); if (c2 && c2.length === faces.length) c2.forEach((a, i) => { if (!it.abpn[i]) it.abpn[i] = { rect: a.rect, mg: a.mg ? dqMap(a.mg) : null }; }); }
       const todo = faces.map((f, i) => i).filter(i => !it.abpn[i]);
       if (todo.length) {
         $('#info').textContent = 'AI đang làm đẹp da mặt…';
@@ -6008,11 +6103,11 @@ function ensureAbpn() {
           const mg = await run(rect); if (S.item !== it) return;
           it.abpn[i] = { rect, mg };
         }
-        aiExtraSave(it, 'abpn2', faces.map((f, i) => it.abpn[i] ? { rect: it.abpn[i].rect, mg: it.abpn[i].mg ? qMap(it.abpn[i].mg) : null } : { rect: null, mg: null }));
+        if (!S.spots.length) aiExtraSave(it, 'abpn2', faces.map((f, i) => it.abpn[i] ? { rect: it.abpn[i].rect, mg: it.abpn[i].mg ? qMap(it.abpn[i].mg) : null } : { rect: null, mg: null }));
       }
     }
     if (wantB && !it.abpnB) {
-      const c2 = await aiExtraLoad(it, 'abpnB');
+      const c2 = S.spots.length ? null : await aiExtraLoad(it, 'abpnB');
       if (c2) it.abpnB = c2.map(a => ({ rect: a.rect, mg: dqMap(a.mg) }));
       else {
         // da cơ thể: chia vùng da (cổ, vai, tay, lưng, chân) thành các ô cùng tỉ lệ với khung mặt → chạy cùng mô hình ABPN cho từng ô
@@ -6040,7 +6135,7 @@ function ensureAbpn() {
         }
         busy(false);
         it.abpnB = out;
-        aiExtraSave(it, 'abpnB', out.map(a => ({ rect: a.rect, mg: qMap(a.mg) })));
+        if (!S.spots.length) aiExtraSave(it, 'abpnB', out.map(a => ({ rect: a.rect, mg: qMap(a.mg) })));
       }
     }
     S.mgKey = null; $('#info').textContent = infoText(); requestRender();
@@ -6125,7 +6220,7 @@ const aiBlemKey = () => {
   const parts = [];
   // Xóa khuyết điểm tự động đang tạm tắt (đã ẩn thanh): không tạo lớp sửa nào dù cài đặt cũ còn lưu mức
   if (DESK) for (const k of WRK_AI) if (+$('#' + k).value > 0) parts.push(k + $('#' + k).value);
-  if (DESK && +$('#faceRestore').value > 0) parts.push('F' + $('#faceRestore').value);
+  { const fr = faceRestoreAmt(); if (DESK && fr > 0) parts.push('F' + fr); }
   // Xóa tóc lẻ: đã bỏ (không tạo lớp sửa dù cài đặt cũ còn lưu mức)
 
   return parts.join('|');
@@ -6173,6 +6268,27 @@ function ridgeMap(L, w, h, sigmas, horiz) {
   }
   return out;
 }
+// Lọc lớn nhất / nhỏ nhất trong cửa sổ vuông (2r+1)² — thuật toán van Herk/Gil-Werman, mỗi điểm O(1) bất kể r
+function fastMinMax1D(src, dst, n, stride, off, r, mx, g, h, e) {
+  // đệm r điểm mỗi bên bằng giá trị mép → mọi cửa sổ đều đủ 2r+1 điểm
+  const w = 2 * r + 1, m = n + 2 * r;
+  for (let i = 0; i < m; i++) e[i] = src[off + Math.min(n - 1, Math.max(0, i - r)) * stride];
+  if (mx) {
+    for (let i = 0; i < m; i++) g[i] = i % w === 0 ? e[i] : (g[i - 1] > e[i] ? g[i - 1] : e[i]);
+    for (let i = m - 1; i >= 0; i--) h[i] = (i % w === w - 1 || i === m - 1) ? e[i] : (h[i + 1] > e[i] ? h[i + 1] : e[i]);
+    for (let i = 0; i < n; i++) { const u = h[i], v = g[i + 2 * r]; dst[off + i * stride] = u > v ? u : v; }
+  } else {
+    for (let i = 0; i < m; i++) g[i] = i % w === 0 ? e[i] : (g[i - 1] < e[i] ? g[i - 1] : e[i]);
+    for (let i = m - 1; i >= 0; i--) h[i] = (i % w === w - 1 || i === m - 1) ? e[i] : (h[i + 1] < e[i] ? h[i + 1] : e[i]);
+    for (let i = 0; i < n; i++) { const u = h[i], v = g[i + 2 * r]; dst[off + i * stride] = u < v ? u : v; }
+  }
+}
+function fastMinMax2D(A, W, H, r, mx) {
+  const L = Math.max(W, H) + 2 * r, T = new Float32Array(W * H), O = new Float32Array(W * H), g = new Float32Array(L), h = new Float32Array(L), e = new Float32Array(L);
+  for (let y = 0; y < H; y++) fastMinMax1D(A, T, W, 1, y * W, r, mx, g, h, e);
+  for (let x = 0; x < W; x++) fastMinMax1D(T, O, H, W, x, r, mx, g, h, e);
+  return O;
+}
 async function computeWrinkle(it) {
   if (it.wrk || !DESK) return;
   busy(true, 'Đang nhận diện khuôn mặt…'); await ensureAI();
@@ -6181,7 +6297,7 @@ async function computeWrinkle(it) {
   for (const [fi, f] of faces.entries()) {
     busy(true, `AI đang dò nếp nhăn… mặt ${fi + 1}/${faces.length}`); await frame();
     const [x0, y0, w, h] = faceRect(f); if (w < 32 || h < 32) continue;
-    const sc = Math.min(1, 1400 / Math.max(w, h)), cw = Math.round(w * sc), ch = Math.round(h * sc);
+    const sc = Math.min(1, 1100 / Math.max(w, h)), cw = Math.round(w * sc), ch = Math.round(h * sc);
     const c = document.createElement('canvas'); c.width = cw; c.height = ch; const cx = c.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingQuality = 'high';
     cx.drawImage(S.healCv || S.src, x0, y0, w, h, 0, 0, cw, ch);
     const px = cx.getImageData(0, 0, cw, ch).data, N = cw * ch, Lm = new Float32Array(N);
@@ -6219,6 +6335,7 @@ async function computeWrinkle(it) {
       }
     };
     for (const key of WRK_AI) {
+      await new Promise(r => setTimeout(r, 0));   // nhường lượt cho giao diện
       const Z = fillPolys(wrkPolys(f, key, T, fwc), cw, ch, Math.max(1, Math.round(fwc * 0.015))); for (let i = 0; i < N; i++) Z[i] *= 1 - noseEx[i];
       const R = key === 'wNlf' ? R2 : key === 'wLine' ? R1.map((v, i) => forehead[i] > 0.5 ? RH[i] : v) : R1;
       const vals = []; for (let i = 0; i < N; i += 3) if (Z[i] > 0.5 && sk[i] > 0.5 && R[i] > 0) vals.push(R[i]);
@@ -6248,9 +6365,7 @@ async function computeWrinkle(it) {
       const meanOf = r => { const num = new Float32Array(N), den = new Float32Array(N); for (let i = 0; i < N; i++) { const k = rid[i] ? 0 : 1; num[i] = Lm[i] * k; den[i] = k; } for (let t = 0; t < 2; t++) { boxBlur1(num, num, cw, ch, r); boxBlur1(den, den, cw, ch, r); } for (let i = 0; i < N; i++) num[i] = den[i] > 0.02 ? num[i] / den[i] : Lm[i]; return num; };
       const m1 = meanOf(Math.max(2, Math.round(fwc * 0.012))), m2 = meanOf(Math.max(3, Math.round(fwc * 0.045)));
       // đóng hình thái (giãn rồi co) trên độ sáng: lấp các đường tối mảnh hơn 2r → mức da quanh nếp
-      const mm = (A, r, mx) => { const T = new Float32Array(N), O = new Float32Array(N);
-        for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { let v = A[y * cw + x]; for (let d = -r; d <= r; d++) { const xx = Math.min(cw - 1, Math.max(0, x + d)), u = A[y * cw + xx]; if (mx ? u > v : u < v) v = u; } T[y * cw + x] = v; }
-        for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { let v = T[y * cw + x]; for (let d = -r; d <= r; d++) { const yy = Math.min(ch - 1, Math.max(0, y + d)), u = T[yy * cw + x]; if (mx ? u > v : u < v) v = u; } O[y * cw + x] = v; } return O; };
+      const mm = (A, r, mx) => fastMinMax2D(A, cw, ch, r, mx);
       const close = (r) => { const C = mm(mm(Lm, r, true), r, false); boxBlur1(C, C, cw, ch, Math.max(1, r >> 1)); return C; };
       const c1 = close(Math.max(2, Math.round(fwc * 0.009))), c3 = close(Math.max(3, Math.round(fwc * 0.02)));
       for (let i = 0; i < N; i++) {
@@ -6392,11 +6507,12 @@ function simFit(src, dst) {   // biến đổi tương tự (xoay + co giãn + d
   for (let i = 0; i < n; i++) { const x = src[i][0] - ms[0], y = src[i][1] - ms[1], u = dst[i][0] - md[0], v = dst[i][1] - md[1]; sxx += x * x + y * y; p += x * u + y * v; q += x * v - y * u; }
   const a = p / sxx, b = q / sxx; return [a, b, md[0] - (a * ms[0] - b * ms[1]), md[1] - (b * ms[0] + a * ms[1])];
 }
-async function computeFaceRestore(it) {
+async function computeFaceRestore(it, srcCv) {
   if (it.cf || !DESK) return;
-  { const c = await aiExtraLoad(it, 'cf'); if (c) { it.cf = c; return; } }
-  busy(true, 'Đang nhận diện khuôn mặt…'); await ensureAI();
-  const faces = S.R ? S.faceInfo || [] : [], out = [], kf = S.GW / S.W, src = S.src;
+  const sig = spotSig();
+  if (!S.spots.length) { const c = await aiExtraLoad(it, 'cf2'); if (c) { it.cf = c; it.cfSig = sig; return; } }
+  busy(true, 'Đang nhận diện khuôn mặt…'); await ensureAI(); ensureFeatEx();
+  const faces = S.R ? S.faceInfo || [] : [], out = [], kf = S.GW / S.W, src = srcCv || S.src;
   const ac = document.createElement('canvas'); ac.width = ac.height = 512; const ax = ac.getContext('2d', { willReadFrequently: true }); ax.imageSmoothingQuality = 'high';
   for (const [fi, f] of faces.entries()) {
     if (f.fw * kf < 24 || !f.lm[473]) continue;
@@ -6424,13 +6540,49 @@ async function computeFaceRestore(it) {
     const bw = Math.min(S.GW, Math.ceil(Math.max(...cs.map(q => q[0])))) - bx, bh = Math.min(S.GH, Math.ceil(Math.max(...cs.map(q => q[1])))) - by;
     if (bw < 4 || bh < 4) continue;
     const pc = document.createElement('canvas'); pc.width = bw; pc.height = bh; const px = pc.getContext('2d', { willReadFrequently: true }); px.imageSmoothingQuality = 'high';
-    px.setTransform(ia, ib, -ib, ia, itx - bx, ity - by); px.drawImage(ac, 0, 0);
-    out.push({ rect: [bx, by, bw, bh], img: px.getImageData(0, 0, bw, bh).data });
+    px.setTransform(ia, ib, -ib, ia, itx - bx, ity - by); px.drawImage(ac, 0, 0); px.setTransform(1, 0, 0, 1, 0, 0);
+    const cfI = px.getImageData(0, 0, bw, bh), cd = cfI.data, N = bw * bh;
+    px.clearRect(0, 0, bw, bh); px.drawImage(src, bx, by, bw, bh, 0, 0, bw, bh);
+    const od = px.getImageData(0, 0, bw, bh).data;
+    // 1) Chống nhòe: AI làm ở 512 điểm ảnh → với mặt lớn, chỉ lấy phần khối/độ đều da của AI (tần số thấp),
+    //    còn vân da, lỗ chân lông lấy lại từ ảnh gốc (tần số cao) và tăng nhẹ cho da rõ chi tiết
+    const sc = 1 / Math.sqrt(s2), r = sc > 1.15 ? Math.max(1, Math.round(sc * 1.1)) : 0, boost = 1.3;
+    const A = new Float32Array(N); for (let i = 0; i < N; i++) A[i] = cd[i * 4 + 3] / 255;
+    const Ab = Float32Array.from(A); if (r) { boxBlur1(Ab, Ab, bw, bh, r); boxBlur1(Ab, Ab, bw, bh, r); }
+    for (let c = 0; c < 3; c++) {
+      const C = new Float32Array(N), O = new Float32Array(N);
+      for (let i = 0; i < N; i++) { C[i] = cd[i * 4 + c] * A[i]; O[i] = od[i * 4 + c]; }   // ảnh AI ngoài bầu mặt đã mất màu → làm mờ có trọng số
+      const Ob = Float32Array.from(O);
+      if (r) { boxBlur1(C, C, bw, bh, r); boxBlur1(C, C, bw, bh, r); boxBlur1(Ob, Ob, bw, bh, r); boxBlur1(Ob, Ob, bw, bh, r); }
+      else boxBlur1(O, Ob, bw, bh, 1);
+      for (let i = 0; i < N; i++) {
+        if (A[i] <= 0.004) continue;
+        const low = r ? C[i] / Math.max(1e-3, Ab[i]) : cd[i * 4 + c];
+        cd[i * 4 + c] = Math.max(0, Math.min(255, low + (O[i] - Ob[i]) * (r ? boost : 0.35)));
+      }
+    }
+    // 2) Không đụng ngũ quan: mắt + lông mi, mày, lỗ mũi, miệng + răng giữ nguyên ảnh gốc
+    const Q = i => [f.lm[i][0] * kf - bx, f.lm[i][1] * kf - by], fwp = f.fw * kf, polys = [];
+    const grow = (ids, sx, syUp, syDn) => { const pts = ids.map(Q), cx = pts.reduce((u, q) => u + q[0], 0) / pts.length, cy = pts.reduce((u, q) => u + q[1], 0) / pts.length;
+      polys.push(pts.map(q => { const dy = q[1] - cy; return [cx + (q[0] - cx) * sx, cy + dy * (dy < 0 ? syUp : syDn)]; })); };
+    grow([33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7], 1.45, 3.0, 2.6);
+    grow([263, 466, 388, 387, 386, 385, 384, 398, 362, 382, 381, 380, 374, 373, 390, 249], 1.45, 3.0, 2.6);
+    grow([70, 63, 105, 66, 107, 55, 65, 52, 53, 46], 1.12, 1.7, 1.7);
+    grow([300, 293, 334, 296, 336, 285, 295, 282, 283, 276], 1.12, 1.7, 1.7);
+    grow([61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146], 1.12, 1.3, 1.3);
+    const EX = fillPolys(polys, bw, bh, Math.max(2, Math.round(fwp * 0.02)));
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+      const i = y * bw + x; let e = EX[i];
+      if (S.featEx) { const wx = Math.min(S.W - 1, Math.round((x + bx) / kf)), wy = Math.min(S.H - 1, Math.round((y + by) / kf)); e = Math.max(e, S.featEx[wy * S.W + wx]); }   // lỗ mũi (vùng tối dưới mũi)
+      if (e > 0) cd[i * 4 + 3] = Math.round(cd[i * 4 + 3] * Math.max(0, 1 - Math.min(1, e * 1.2)));
+    }
+    out.push({ rect: [bx, by, bw, bh], img: cd });
   }
-  it.cf = out; aiExtraSave(it, 'cf', out);
+  it.cf = out; it.cfSig = sig; if (!S.spots.length) aiExtraSave(it, 'cf2', out);
 }
+function faceRestoreAmt() { return Math.round(Math.max(0, Math.min(100, +$('#faceRestore').value))); }   // ngưỡng: áp tối đa 0,85
 function applyFaceRestoreLayer(ctx) {
-  const it = S.item, amt = Math.min(1, +$('#faceRestore').value / 100) * 0.9; if (!it || !it.cf || !EN.retouch || amt <= 0) return;
+  const it = S.item, amt = Math.min(1, faceRestoreAmt() / 100) * 0.85; if (!it || !it.cf || !EN.retouch || amt <= 0) return;
   for (const L of it.cf) {
     const [x0, y0, w, h] = L.rect, im = ctx.getImageData(x0, y0, w, h), d = im.data, s = L.img;
     for (let j = 0; j < d.length; j += 4) { const a = s[j + 3] / 255 * amt; if (a < 0.01) continue; d[j] += (s[j] - d[j]) * a; d[j + 1] += (s[j + 1] - d[j + 1]) * a; d[j + 2] += (s[j + 2] - d[j + 2]) * a; }
@@ -6545,7 +6697,7 @@ function syncAiBlem() {
   if (aiBlemJob) { aiBlemJob.then(() => syncAiBlem()); return; }
   aiBlemJob = (async () => {
     const it = S.item;
-    try { let k2; do { k2 = aiBlemKey(); if (/(^|\|)K/.test(k2) && !it.aiBlemB) await computeAiBlemBody(it); if (k2.includes('b') && !it.aiBlem) await computeAiBlem(it); if (/w[A-Z]/.test(k2) && !it.wrk) await computeWrinkle(it); if (/(^|\|)H/.test(k2) && !it.hrm) await computeHairRm(it); if (/(^|\|)F/.test(k2) && !it.cf) await computeFaceRestore(it); } while (k2 !== aiBlemKey() && S.item === it); } catch (e) { console.error(e); alert('Lỗi AI: ' + e.message); }
+    try { let k2; do { k2 = aiBlemKey(); if (/(^|\|)K/.test(k2) && !it.aiBlemB) await computeAiBlemBody(it); if (k2.includes('b') && !it.aiBlem) await computeAiBlem(it); if (/w[A-Z]/.test(k2) && !it.wrk) await computeWrinkle(it); if (/(^|\|)H/.test(k2) && !it.hrm) await computeHairRm(it); } while (k2 !== aiBlemKey() && S.item === it); } catch (e) { console.error(e); alert('Lỗi AI: ' + e.message); }
     finally { busy(false); }
     if (S.item !== it) return;
     await rebuildHeal(true);
@@ -6713,9 +6865,9 @@ $('#keyBtn').addEventListener('click', () => licCheck($('#keyInput').value));
 $('#keyInput').addEventListener('keydown', e => { if (e.key === 'Enter') licCheck($('#keyInput').value); e.stopPropagation(); });
 licUI();
 // mỗi lần mở phần mềm kiểm tra lại (khi có mạng) để nhận lệnh khoá / chuyển máy; mất mạng vẫn dùng bình thường
-(() => { const L = licGet(); if (!WORKER && L && L.ok) setTimeout(() => licCheck(L.key, true), 4000); })();
+// 2.5.0: bản miễn phí, không cần key
 async function exportGate() {
-  if (licActive()) return exportSmart();
+  return exportSmart();   // 2.5.0: bỏ key
   document.querySelector('[data-tab=info]').click(); $('#keyInput').focus();
   $('#info').textContent = 'Vui lòng kích hoạt sản phẩm trong phần Thông tin';
   alert('Vui lòng kích hoạt sản phẩm trong phần Thông tin');
@@ -7267,11 +7419,19 @@ let histDrawT = 0;
 function histSchedule() { if (WORKER) return; clearTimeout(histDrawT); histDrawT = setTimeout(histDraw, 220); }
 function histDraw() {
   histShow(); if ($('#histBox').hidden || !$('#optHist').checked || !S.GW) return;
-  const cv = $('#view'), x0 = 0, y0 = 0, x1 = cv.width, y1 = cv.height;   // khung vẽ chính là ảnh (đã thu nhỏ theo mức xem)
-  const sw = Math.min(320, Math.round(x1 - x0)), sh = Math.max(1, Math.round(sw * (y1 - y0) / (x1 - x0)));
-  const tc = histDraw.c ||= document.createElement('canvas'); tc.width = sw; tc.height = sh;
-  const tx = tc.getContext('2d', { willReadFrequently: true }); tx.drawImage(cv, x0, y0, x1 - x0, y1 - y0, 0, 0, sw, sh);
-  const d = tx.getImageData(0, 0, sw, sh).data, H = [new Float32Array(256), new Float32Array(256), new Float32Array(256)];
+  const gl = GL.gl, fw = 240, fh = Math.max(16, Math.round(240 * S.GH / S.GW));
+  if (!GL.hfb || GL.hfbW !== fw || GL.hfbH !== fh) {
+    const unit = gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS) - 1, prev = gl.getParameter(gl.ACTIVE_TEXTURE);
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    if (GL.hfbT) gl.deleteTexture(GL.hfbT); if (GL.hfb) gl.deleteFramebuffer(GL.hfb);
+    GL.hfbT = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, GL.hfbT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, fw, fh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    GL.hfb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, GL.hfb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, GL.hfbT, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(prev); GL.hfbW = fw; GL.hfbH = fh; GL.hfbBuf = new Uint8Array(fw * fh * 4);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, GL.hfb);
+  try { drawGL({ vw: fw, vh: fh, clean: true }); gl.readPixels(0, 0, fw, fh, gl.RGBA, gl.UNSIGNED_BYTE, GL.hfbBuf); }
+  finally { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight); }
+  const d = GL.hfbBuf, H = [new Float32Array(256), new Float32Array(256), new Float32Array(256)];
   for (let j = 0; j < d.length; j += 4) { H[0][d[j]]++; H[1][d[j + 1]]++; H[2][d[j + 2]]++; }
   const hc = $('#histCv'), W = hc.width, Hh = hc.height, g = hc.getContext('2d');
   let mx = 1; for (const h of H) { for (let t = 0; t < 256; t++) { const a = (h[Math.max(0, t - 1)] + h[t] * 2 + h[Math.min(255, t + 1)]) / 4; h[t] = a; } for (let t = 2; t < 254; t++) mx = Math.max(mx, h[t]); }
