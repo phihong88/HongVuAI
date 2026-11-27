@@ -26,7 +26,7 @@
   #canvasWrap{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:14px;min-height:0;overflow:hidden;touch-action:none}
   #canvasWrap.has-img{cursor:grab}
   #canvasWrap.has-img.heal{cursor:none}
-  #canvasWrap.has-img.heal.space{cursor:grab}
+  #canvasWrap.has-img.space{cursor:grab} #canvasWrap.has-img.space:active{cursor:grabbing}
   #paint{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:.45}
   #brush{position:absolute;display:none;pointer-events:none;z-index:3;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.65),inset 0 0 0 1px rgba(0,0,0,.4);transform:translate(-50%,-50%)}
   #canvasWrap.panning{cursor:grabbing !important}
@@ -267,6 +267,13 @@
   .toolBtn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 8px;border-radius:10px;font-size:11.5px;background:var(--panel2)}
   .toolBtn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .toolBtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  #topTools{display:flex;gap:6px;margin-left:clamp(16px,10vw,200px)}
+  #topTools .toolBtn{position:relative;width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:9px}
+  #topTools .toolBtn svg{width:21px;height:21px}
+  #topTools .toolBtn::after{content:attr(data-tip);position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);background:#1f2329;color:#fff;font-size:12px;line-height:1;padding:6px 9px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:60}
+  #topTools .toolBtn:hover::after{opacity:1}
+  .pane[data-pane=tools]:has(.toolOpt.on) #toolHint{display:none}
+  @media (max-width:860px){#topTools{margin-left:auto;gap:4px} #topTools .toolBtn{width:34px;height:34px} #topTools .toolBtn::after{display:none}}
   .toolOpt{display:none;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
   .toolOpt.on{display:block}
   .toolOpt > .btns{margin-bottom:8px}
@@ -387,6 +394,7 @@ nav .tab[hidden],.sec[hidden]{display:none !important}
 <body>
 <header>
   <h1><img class="logo" alt="" src="data:image/png;base64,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">HONGVU <span>AI</span></h1>
+  <div id="topTools"><button class="toolBtn topTool" data-tool="heal" data-tip="Xóa khuyết điểm (Q)" aria-label="Xóa khuyết điểm (Q)"><svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5-9 9H5.5v-5z"/><path d="M12 7l5 5"/><path d="M4 21h16"/></svg></button><button class="toolBtn topTool" data-tool="liq" data-tip="Liquify" aria-label="Liquify"><svg viewBox="0 0 24 24"><path d="M4 15c3-6 5 4 8-2s5 2 8-3"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.5 2.5"/></svg></button><button class="toolBtn topTool" data-tool="crop" data-tip="Cắt, xoay, nắn ảnh (C)" aria-label="Cắt, xoay, nắn ảnh (C)"><svg viewBox="0 0 24 24"><path d="M6 2v16h16"/><path d="M2 6h16v16"/></svg></button><button class="toolBtn topTool" data-tool="mdb" data-tip="Dodge &amp; Burn" aria-label="Dodge &amp; Burn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div>
   <div id="status" class="busy" style="display:none"><i class="dot"></i><span id="statusText">Đang khởi động…</span></div>
 </header>
 <main>
@@ -563,7 +571,7 @@ nav .tab[hidden],.sec[hidden]{display:none !important}
           <label class="chk"><input type="checkbox" id="beEdge" checked> Bám màu</label>
           </div>
         </div>
-        <div class="sec">
+        <div class="sec" hidden>
           <h3>Xóa nếp nhăn</h3>
           <div class="row"><span>Rãnh cười</span><input type="range" id="wNlf" min="0" max="100" value="0"><output></output></div>
           <div class="row"><span>Nếp nhăn</span><input type="range" id="wLine" min="0" max="100" value="0"><output></output></div>
@@ -587,6 +595,7 @@ nav .tab[hidden],.sec[hidden]{display:none !important}
           <h3>Mắt</h3>
           <div class="row"><span>Sáng mắt</span><input type="range" id="eyes" min="0" max="100" value="0"><output></output></div>
           <div class="row" title="Giảm gân đỏ, vết đục ở lòng trắng mắt"><span>Xóa khuyết điểm mắt</span><input type="range" id="eyeClean" min="0" max="100" value="0"><output></output></div>
+          <div class="row" title="Kéo lòng trắng mắt ngả vàng về trắng tự nhiên"><span>Khử vàng mắt</span><input type="range" id="eyeY" min="0" max="100" value="0"><output></output></div>
           <div class="row" title="Tăng chi tiết tròng mắt, mắt trong và sắc hơn"><span>Làm trong mắt</span><input type="range" id="eyeSharp" min="0" max="100" value="0"><output></output></div>
         </div>
         <div class="sec">
@@ -624,6 +633,7 @@ nav .tab[hidden],.sec[hidden]{display:none !important}
           <div class="row"><span>Thu gọn gò má</span><input type="range" id="faceW" min="0" max="100" value="0"><output></output></div>
           <div class="row"><span>Thu nhỏ mũi</span><input type="range" id="nose" min="0" max="100" value="0"><output></output></div>
           <div class="row"><span>To mắt</span><input type="range" id="eyeBig" min="0" max="100" value="0"><output></output></div>
+          <div class="row" title="Thu gọn đều hai bên toàn thân từ mép ngoài trang phục vào (giữ nguyên đầu và mặt)"><span>Thon người</span><input type="range" id="thin" min="0" max="100" value="0"><output></output></div>
           <div class="row"><span>Thon eo</span><input type="range" id="waist" min="0" max="100" value="0"><output></output></div>
           <div class="row"><span>Thon tay</span><input type="range" id="arm" min="0" max="100" value="0"><output></output></div>
           <div class="row"><span>Thon chân</span><input type="range" id="leg" min="0" max="100" value="0"><output></output></div>
@@ -785,7 +795,8 @@ nav .tab[hidden],.sec[hidden]{display:none !important}
       
       <div class="pane" data-pane="tools">
         <div class="paneHead"><b>Công cụ thủ công</b></div>
-        <div class="toolGrid">
+        <p class="hint" id="toolHint">Chọn công cụ ở thanh trên cùng: Xóa (Q), Liquify, Crop (C), Dodge &amp; Burn.</p>
+        <div class="toolGrid" style="display:none">
           <button class="toolBtn" data-tool="heal" title="Xóa mụn, khuyết điểm (Q)"><svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5-9 9H5.5v-5z"/><path d="M12 7l5 5"/><path d="M4 21h16"/></svg><span>Xóa</span></button>
           <button class="toolBtn" data-tool="liq" title="Liquify"><svg viewBox="0 0 24 24"><path d="M4 15c3-6 5 4 8-2s5 2 8-3"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.5 2.5"/></svg><span>Liquify</span></button>
           <button class="toolBtn" data-tool="crop" title="Cắt, xoay, nắn ảnh (phím C)"><svg viewBox="0 0 24 24"><path d="M6 2v16h16"/><path d="M2 6h16v16"/></svg><span>Crop</span></button>
@@ -893,7 +904,7 @@ nav .tab[hidden],.sec[hidden]{display:none !important}
         <div class="about">
           <img class="aboutLogo" alt="" src="data:image/png;base64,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">
           <div class="aboutName">HONGVU <span>AI</span></div>
-          <div class="aboutVer" id="aboutVer">Phiên bản 2.5.0 · 2026</div>
+          <div class="aboutVer" id="aboutVer">Phiên bản 2.5.1 · 2026</div>
           <dl>
             <dt>Tác giả</dt><dd>Phi Hồng</dd>
             <dt>SĐT / Zalo</dt><dd>0971318088</dd>
@@ -1308,9 +1319,11 @@ void main(){
     p = cc + q * cc;
   }
   if (uShowOrig == 1 || p.x < uSplit) { frag = vec4(hdrToneG(srcImg(p / uSize), 1.0), 1.0); return; }
-  if (uLiqOn == 1) p += texture(uLiq, p / uSize).rg * uSize;
-  if (uShpOn == 1) p += texture(uShp, p / uSize).rg * uSize;
-  vec2 uv = srcOf(p) / uSize;
+  float lrs = 0.0;   // cọ Khôi phục (Liquify): trả cả nhóm Sửa hình dạng về gốc
+  if (uLiqOn == 1) { vec4 lq = texture(uLiq, p / uSize); p += lq.rg * uSize; lrs = clamp(lq.b, 0.0, 1.0); }
+  if (uShpOn == 1) p += texture(uShp, p / uSize).rg * uSize * (1.0 - lrs);
+  vec2 sp = srcOf(p); if (lrs > 0.0) sp = mix(sp, p, lrs);
+  vec2 uv = sp / uSize;
   vec3 o = orig(uv);
   if (uMgOn == 1) { vec3 mg = (texture(uMg, uv).rgb - 0.5) * uMgDeg + 0.5; o = clamp((1.0 - 2.0 * mg) * o * o + 2.0 * mg * o, 0.0, 1.0); }
   vec4 dl = uHasDelta == 1 ? texture(uDelta, uv) : vec4(0.0);
@@ -1423,7 +1436,7 @@ function initGL() {
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   uploadDelta(new Float32Array(4), 1, 1);
   uploadOver(new Uint8Array(4), 1, 1);
-  gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, GL.tLiq); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, 1, 1, 0, gl.RG, gl.FLOAT, new Float32Array(2));
+  gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, GL.tLiq); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 1, 1, 0, gl.RGBA, gl.FLOAT, new Float32Array(4));
   gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, GL.tShp); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, 1, 1, 0, gl.RG, gl.FLOAT, new Float32Array(2));
   gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, GL.tBgM); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([255]));
   gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, GL.tMdb); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, 1, 1, 0, gl.RED, gl.FLOAT, new Float32Array([0]));
@@ -2303,8 +2316,8 @@ function touchAI(it) {
   aiOrder.push(it);
   while (aiOrder.length > AI_MAX) { const o = aiOrder.shift(); if (o !== S.item) o.ai = null; }
 }
-const AI_KEYS = ['hairRm', 'abpnB', 'bodyDet', 'faceRestore', 'dbSmooth', 'contour', 'fsep', 'dbSmoothB', 'fsepB', 'teethY', 'aiBlemB', 'skinDet', 'eyeClean', 'eyeSharp', 'bgDim', 'bgPop', 'glow', 'wNlf', 'wLine', 'wBag', 'wChin', 'abpn', 'cloth', 'even', 'smooth', 'bright', 'eyes', 'eyeBig', 'slim', 'lipAmt', 'lipSat', 'teeth', 'skinTone', 'evenB', 'smoothB', 'brightB', 'dodge', 'burn', 'dodgeB', 'burnB',
-  'chin', 'faceW', 'nose', 'waist', 'arm', 'leg', 'legLen', 'blushAmt', 'shadowAmt', 'browF', 'browM', 'lipNatM', 'oilM'];
+const AI_KEYS = ['hairRm', 'abpnB', 'bodyDet', 'faceRestore', 'dbSmooth', 'contour', 'fsep', 'dbSmoothB', 'fsepB', 'teethY', 'aiBlemB', 'skinDet', 'eyeClean', 'eyeY', 'eyeSharp', 'bgDim', 'bgPop', 'glow', 'wNlf', 'wLine', 'wBag', 'wChin', 'abpn', 'cloth', 'even', 'smooth', 'bright', 'eyes', 'eyeBig', 'slim', 'lipAmt', 'lipSat', 'teeth', 'skinTone', 'evenB', 'smoothB', 'brightB', 'dodge', 'burn', 'dodgeB', 'burnB',
+  'chin', 'faceW', 'nose', 'thin', 'waist', 'arm', 'leg', 'legLen', 'blushAmt', 'shadowAmt', 'browF', 'browM', 'lipNatM', 'oilM'];
 const AI_FIELDS = ['feat', 'R', 'G', 'B', 'faceInfo', 'mainFw', 'segOK', 'skF', 'skB', 'skin', 'eye', 'lip', 'mouth', 'person', 'SLB', 'skinT', 'faceIdx', 'poses', 'DBm', 'blushM', 'shadowM', 'browM', 'bandSide', 'bandJaw',
   'SR', 'SG', 'SB', 'DR', 'DG', 'DB', 'ER', 'EG', 'EB', 'MR', 'MG', 'MB', 'cloth', 'CLb'];
 // Chỉ cần AI khi dùng chỉnh da, mặt, môi, chấm mụn hoặc xem vùng
@@ -3259,15 +3272,15 @@ async function applyAutoLight() {
    7. THÔNG SỐ VÀ TRẠNG THÁI CÁC THANH KÉO
    ===================================================================== */
 const HSL_KEYS = ['hsl_h_red', 'hsl_h_orange', 'hsl_h_yellow', 'hsl_h_green', 'hsl_h_aqua', 'hsl_h_blue', 'hsl_h_purple', 'hsl_h_magenta', 'hsl_s_red', 'hsl_s_orange', 'hsl_s_yellow', 'hsl_s_green', 'hsl_s_aqua', 'hsl_s_blue', 'hsl_s_purple', 'hsl_s_magenta', 'hsl_l_red', 'hsl_l_orange', 'hsl_l_yellow', 'hsl_l_green', 'hsl_l_aqua', 'hsl_l_blue', 'hsl_l_purple', 'hsl_l_magenta'];
-const SLIDERS = [...HSL_KEYS, 'hairRm', 'abpnB', 'bodyDet', 'faceRestore', 'dbSmooth', 'contour', 'cNgu', 'cLine', 'fsep', 'fsHi', 'fsLo', 'dbSmoothB', 'fsepB', 'fsHiB', 'fsLoB', 'clSm', 'clLg', 'teethY', 'aiBlemB', 'skinDet', 'eyeClean', 'eyeSharp', 'geoLens', 'geoV', 'geoH', 'bgDim', 'bgPop', 'glow', 'wNlf', 'wLine', 'wBag', 'wChin', 'aiBlemSens', 'aiBlemAmt', 'abpn', 'fsAmt', 'fsHP', 'fsGB', 'cloth', 'exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'filterAmt', 'temp', 'tint', 'vibrance', 'saturation', 'sharpen',
+const SLIDERS = [...HSL_KEYS, 'hairRm', 'abpnB', 'bodyDet', 'faceRestore', 'dbSmooth', 'contour', 'cNgu', 'cLine', 'fsep', 'fsHi', 'fsLo', 'dbSmoothB', 'fsepB', 'fsHiB', 'fsLoB', 'clSm', 'clLg', 'teethY', 'aiBlemB', 'skinDet', 'eyeClean', 'eyeY', 'eyeSharp', 'geoLens', 'geoV', 'geoH', 'bgDim', 'bgPop', 'glow', 'wNlf', 'wLine', 'wBag', 'wChin', 'aiBlemSens', 'aiBlemAmt', 'abpn', 'fsAmt', 'fsHP', 'fsGB', 'cloth', 'exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'filterAmt', 'temp', 'tint', 'vibrance', 'saturation', 'sharpen',
   'even', 'smooth', 'bright', 'texture', 'eyes', 'eyeBig', 'slim', 'lipAmt', 'lipSat', 'teeth', 'skinTone', 'dtexture', 'clarity', 'dehaze',
   'evenB', 'smoothB', 'brightB', 'dodge', 'burn', 'dodgeB', 'burnB', 'grpNu', 'grpNam', 'grpTre', 'grpGia',
-  'chin', 'faceW', 'nose', 'waist', 'arm', 'leg', 'legLen', 'blushAmt', 'shadowAmt', 'browF', 'browM', 'lipNatM', 'oilM'];
-const LOCAL_KEYS = new Set(['abpn', 'abpnB', 'bodyDet', 'faceRestore', 'dbSmooth', 'contour', 'cNgu', 'cLine', 'fsep', 'fsHi', 'fsLo', 'dbSmoothB', 'fsepB', 'fsHiB', 'fsLoB', 'clSm', 'clLg', 'teethY', 'skinDet', 'eyeClean', 'eyeSharp', 'wNlf', 'wLine', 'wBag', 'wChin', 'fsAmt', 'fsHP', 'fsGB', 'cloth', 'even', 'smooth', 'bright', 'texture', 'eyes', 'lipAmt', 'lipSat', 'teeth', 'skinTone', 'evenB', 'smoothB', 'brightB', 'dodge', 'burn', 'dodgeB', 'burnB', 'grpNu', 'grpNam', 'grpTre', 'grpGia',
+  'chin', 'faceW', 'nose', 'thin', 'waist', 'arm', 'leg', 'legLen', 'blushAmt', 'shadowAmt', 'browF', 'browM', 'lipNatM', 'oilM'];
+const LOCAL_KEYS = new Set(['abpn', 'abpnB', 'bodyDet', 'faceRestore', 'dbSmooth', 'contour', 'cNgu', 'cLine', 'fsep', 'fsHi', 'fsLo', 'dbSmoothB', 'fsepB', 'fsHiB', 'fsLoB', 'clSm', 'clLg', 'teethY', 'skinDet', 'eyeClean', 'eyeY', 'eyeSharp', 'wNlf', 'wLine', 'wBag', 'wChin', 'fsAmt', 'fsHP', 'fsGB', 'cloth', 'even', 'smooth', 'bright', 'texture', 'eyes', 'lipAmt', 'lipSat', 'teeth', 'skinTone', 'evenB', 'smoothB', 'brightB', 'dodge', 'burn', 'dodgeB', 'burnB', 'grpNu', 'grpNam', 'grpTre', 'grpGia',
   'blushAmt', 'shadowAmt', 'browF', 'browM', 'lipNatM', 'oilM']);
 const TAB_KEYS = {
-  retouch: ['hairRm', 'abpnB', 'bodyDet', 'faceRestore', 'dbSmooth', 'contour', 'cNgu', 'cLine', 'fsep', 'fsHi', 'fsLo', 'dbSmoothB', 'fsepB', 'fsHiB', 'fsLoB', 'clSm', 'clLg', 'teethY', 'aiBlemB', 'skinDet', 'eyeClean', 'eyeSharp', 'wNlf', 'wLine', 'wBag', 'wChin', 'aiBlemSens', 'aiBlemAmt', 'abpn', 'fsAmt', 'fsHP', 'fsGB', 'cloth', 'even', 'smooth', 'bright', 'texture', 'eyes', 'teeth', 'skinTone', 'evenB', 'smoothB', 'brightB', 'dodge', 'burn', 'dodgeB', 'burnB', 'grpNu', 'grpNam', 'grpTre', 'grpGia'],
-  shape: ['slim', 'chin', 'faceW', 'nose', 'eyeBig', 'waist', 'arm', 'leg', 'legLen'],
+  retouch: ['hairRm', 'abpnB', 'bodyDet', 'faceRestore', 'dbSmooth', 'contour', 'cNgu', 'cLine', 'fsep', 'fsHi', 'fsLo', 'dbSmoothB', 'fsepB', 'fsHiB', 'fsLoB', 'clSm', 'clLg', 'teethY', 'aiBlemB', 'skinDet', 'eyeClean', 'eyeY', 'eyeSharp', 'wNlf', 'wLine', 'wBag', 'wChin', 'aiBlemSens', 'aiBlemAmt', 'abpn', 'fsAmt', 'fsHP', 'fsGB', 'cloth', 'even', 'smooth', 'bright', 'texture', 'eyes', 'teeth', 'skinTone', 'evenB', 'smoothB', 'brightB', 'dodge', 'burn', 'dodgeB', 'burnB', 'grpNu', 'grpNam', 'grpTre', 'grpGia'],
+  shape: ['slim', 'chin', 'faceW', 'nose', 'eyeBig', 'thin', 'waist', 'arm', 'leg', 'legLen'],
   makeup: ['lipAmt', 'lipSat', 'blushAmt', 'shadowAmt', 'browF', 'browM', 'lipNatM', 'oilM'],
   light: [...HSL_KEYS, 'bgDim', 'bgPop', 'glow', 'exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'temp', 'tint', 'vibrance', 'saturation', 'sharpen', 'dtexture', 'clarity', 'dehaze'],
   filter: ['filterAmt']
@@ -3321,6 +3334,7 @@ function readParams() {
   // Tab đang tắt thì coi như không chỉnh
   for (const t of ['retouch', 'shape', 'makeup', 'light']) if (!EN[t]) for (const k of TAB_KEYS[t]) o[k] = k === 'texture' ? 0.45 : k.startsWith('grp') ? 1 : k === 'fsHP' || k === 'fsGB' ? o[k] : 0;
   o.smooth = o.fsAmt = 0; o.texture = 0.45;
+  o.wNlf = o.wLine = o.wBag = o.wChin = 0;   // nhóm xóa nếp nhăn đã bỏ
   // một thanh "Làm mịn da với Dodge & Burn" = Dodge + Burn cùng lúc
   o.dodge = Math.max(o.dodge, o.dbSmooth); o.burn = Math.max(o.burn, o.dbSmooth * 0.9);
   o.dodgeB = Math.max(o.dodgeB, o.dbSmoothB); o.burnB = Math.max(o.burnB, o.dbSmoothB * 0.9);
@@ -3381,7 +3395,7 @@ function computeLocal() {
   const FSE = p.fsAmt > 0 && S.item && S.item.fsEdit && S.FS ? S.item.fsEdit : null, FS = S.FS;
   const SKA = p.skinAI > 0 && S.FS ? p.skinAI : 0, featM = S.feat;
   const WL = Object.keys(WRK).filter(k => p[k] > 0 && S.WRKc && S.WRKc[k]).map(k => [S.WRKc[k], p[k] * (k === 'wLine' ? 1.1 : k === 'wChin' ? 0.7 : 1) * (DESK && WRK_AI.includes(k) ? 0.4 : 1)]);
-  if (!anySkin && !SKA && !anyLip && !anyMk && !CLb && !FSE && !WL.length && ey <= 0 && !(p.eyeClean > 0) && !(p.eyeSharp > 0) && !(p.skinDet > 0) && !(p.bodyDet > 0) && !(p.contour > 0) && !(p.fsep > 0) && !(p.fsepB > 0) && !spots.length) { S.hasDelta = false; return; }
+  if (!anySkin && !SKA && !anyLip && !anyMk && !CLb && !FSE && !WL.length && ey <= 0 && !(p.eyeClean > 0) && !(p.eyeY > 0) && !(p.eyeSharp > 0) && !(p.skinDet > 0) && !(p.bodyDet > 0) && !(p.contour > 0) && !(p.fsep > 0) && !(p.fsepB > 0) && !spots.length) { S.hasDelta = false; return; }
   const LR = new Float32Array(N), LG = new Float32Array(N), LB = new Float32Array(N), HF = new Float32Array(N);
   for (let i = 0; i < N; i++) {
     let r = R[i], g = G[i], b = B[i], hf = 0;
@@ -3444,11 +3458,15 @@ function computeLocal() {
       r *= kk; g *= kk; b *= kk;
     }
     const e = eye[i] * gk;
-    if (e > 0.002 && (p.eyeClean > 0 || p.eyeSharp > 0)) {
+    if (e > 0.002 && (p.eyeClean > 0 || p.eyeY > 0 || p.eyeSharp > 0)) {
       const L = 0.299 * r + 0.587 * g + 0.114 * b, mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = (mx - mn) / (mx + 1e-3);
       if (p.eyeClean > 0) {   // lòng trắng: sáng, ít bão hòa → kéo sắc đỏ/vàng về trung tính, sáng nhẹ
         const wS = e * ramp(L, 0.32, 0.55) * (1 - ramp(sat, 0.25, 0.5)) * p.eyeClean;
         if (wS > 0) { const n = (r + g + b) / 3 + 0.02; r += (n - r) * wS * 0.85; g += (n - g) * wS * 0.6; b += (n - b) * wS * 0.6; r += (1 - r) * wS * 0.06; g += (1 - g) * wS * 0.06; b += (1 - b) * wS * 0.06; }
+      }
+      if (p.eyeY > 0) {   // khử vàng mắt: lòng trắng (sáng, ít bão hòa) ngả vàng → bù xanh lam, sáng nhẹ; tròng mắt tối không bị ảnh hưởng
+        const yl = (r + g) / 2 - b, wY = e * ramp(L, 0.3, 0.5) * (1 - ramp(sat, 0.32, 0.58)) * ramp(yl, 0.008, 0.07) * p.eyeY;
+        if (wY > 0) { b += yl * wY * 0.95; r -= yl * wY * 0.1; g -= yl * wY * 0.04; const lf = wY * 0.05; r += (1 - r) * lf; g += (1 - g) * lf; b += (1 - b) * lf; }
       }
       if (p.eyeSharp > 0) hf = Math.min(hf, -e * (1 - ramp(L, 0.55, 0.8)) * p.eyeSharp * 1.3);   // tròng mắt (vùng tối hơn) tăng chi tiết
     }
@@ -3793,7 +3811,7 @@ async function rebuildHeal(force) {
     if (!S.item.cf || S.item.cfSig !== spotSig()) { const it0 = S.item, cv0 = S.healCv; it0.cf = null; await computeFaceRestore(it0, cv0); if (S.item !== it0 || S.healCv !== cv0) { busy(false); return; } }
     if (S.item.cf) { applyFaceRestoreLayer(getHealCtx()); for (const L of S.item.cf) boxes.push(L.rect.slice()); }
   }
-  if (ak && S.item && S.item.wrk) { applyWrinkleLayer(getHealCtx()); for (const L of S.item.wrk) boxes.push(L.rect.slice()); }
+  if (ak && S.item && S.item.wrk && /(^|\|)w[A-Z]/.test(ak)) { applyWrinkleLayer(getHealCtx()); for (const L of S.item.wrk) boxes.push(L.rect.slice()); }
   if (S.hdr && S.item && S.item.hdrData) {
     // ảnh 16-bit: nạp lại dữ liệu gốc, chỉ ghi đè những vùng đã sửa
     const { gl } = GL, hd = S.item.hdrData;
@@ -3834,7 +3852,8 @@ async function restoreSnap(sn) {
   const spotsChanged = JSON.stringify(sn.spots) !== JSON.stringify(S.spots);
   if ((sn.lv || 0) !== (S.liqVer || 0)) {
     const L = ensureLiq(), src = sn.lv ? S.item.liqStore && S.item.liqStore.get(sn.lv) : null;
-    if (src) L.d.set(src); else L.d.fill(0);
+    if (!L.m) L.m = new Float32Array(L.w * L.h);
+    if (src) { L.d.set(src.subarray(0, L.d.length)); if (src.length > L.d.length) L.m.set(src.subarray(L.d.length)); else L.m.fill(0); } else { L.d.fill(0); L.m.fill(0); }
     S.liqVer = sn.lv || 0; S.item.liqVer = S.liqVer; uploadLiq();
   }
   for (const [t, key] of [['face', 'fev'], ['body', 'bv'], ['blush', 'blv'], ['fs', 'fsv'], ['hr', 'hrv']]) {
@@ -4187,14 +4206,14 @@ const JAW = [234, 93, 132, 58, 172, 136, 150, 149, 176, 148, 152, 377, 400, 378,
 let shpKey = '';
 function updateShape(p) {
   const faces = S.R ? (S.faceInfo || []) : [];
-  const key = S.item ? [S.GW, S.GH, p.slim, p.chin, p.wChin, faces.length, ...faces.map(f => (p.grp ? p.grp[f.cat] ?? 1 : 1) + ':' + f.cx)].join(',') : '';
+  const key = S.item ? [S.GW, S.GH, p.slim, p.chin, p.wChin, p.thin, S.person ? 1 : 0, faces.length, ...faces.map(f => (p.grp ? p.grp[f.cat] ?? 1 : 1) + ':' + f.cx)].join(',') : '';
   if (key === shpKey) return; shpKey = key;
-  const act = faces.some(f => (p.grp ? p.grp[f.cat] ?? 1 : 1) > 0) && (p.slim > 0 || p.chin > 0 || p.wChin > 0);
-  if (!act) { S.shp = null; return; }
+  const actF = faces.some(f => (p.grp ? p.grp[f.cat] ?? 1 : 1) > 0) && (p.slim > 0 || p.chin > 0 || p.wChin > 0), actT = p.thin > 0 && !!S.person && faces.length > 0;
+  if (!actF && !actT) { S.shp = null; return; }
   const k = S.GW / S.W, LN = 720, w = S.GW >= S.GH ? LN : Math.max(8, Math.round(LN * S.GW / S.GH)), h = S.GW >= S.GH ? Math.max(8, Math.round(LN * S.GH / S.GW)) : LN;
   const sx = S.GW / w, sy = S.GH / h, F = new Float32Array(w * h * 2);
   const ramp2 = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
-  for (const f of faces) {
+  if (actF) for (const f of faces) {
     const g = p.grp ? p.grp[f.cat] ?? 1 : 1; if (g <= 0) continue;
     const P = i => [f.lm[i][0] * k, f.lm[i][1] * k];
     const c0 = P(168), ch = P(152), L = Math.max(4, Math.hypot(ch[0] - c0[0], ch[1] - c0[1]));
@@ -4237,15 +4256,55 @@ function updateShape(p) {
       F[o] -= dx / n / S.GW; F[o + 1] -= dy / n / S.GH;   // lưu độ lệch lấy mẫu (ngược chiều dịch chuyển)
     }
   }
+  if (actT) thinField(p, F, w, h, sx, sy, faces, k);
   S.shp = { w, h, d: F };
   const { gl } = GL; gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, GL.tShp);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, w, h, 0, gl.RG, gl.FLOAT, F);
 }
+// Thon người: mỗi người một dải (mép ngoài trang phục trái–phải, dưới cằm → chân); trong dải co đều về giữa,
+// nền ngoài mép giãn ra lấp chỗ trống; từ cằm trở lên (đầu, mặt) giữ nguyên, chuyển tiếp mượt qua cổ.
+function thinField(p, F, w, h, sx, sy, faces, k) {
+  const PM = S.person, W0 = S.W, H0 = S.H, bands = [];
+  for (const f of faces) {
+    const g = p.grp ? p.grp[f.cat] ?? 1 : 1; if (g <= 0) continue;
+    const chin = f.lm[152], top = f.lm[10], fcx = f.lm[4][0], fw = f.fw, faceH = Math.max(4, Math.hypot(chin[0] - top[0], chin[1] - top[1]));
+    if (bands.some(b => fcx * k > b.L && fcx * k < b.R)) continue;
+    const y0 = Math.min(H0 - 1, Math.max(0, Math.round(chin[1] + faceH * 0.2)));
+    const xa = Math.max(0, Math.round(fcx - fw * 3.5)), xb = Math.min(W0 - 1, Math.round(fcx + fw * 3.5));
+    const Ls = [], Rs = []; let bottom = y0;
+    for (let y = y0; y < H0; y += 2) {
+      let l = -1, r = -1; const o = y * W0;
+      for (let x = xa; x <= xb; x++) if (PM[o + x] > 0.5) { if (l < 0) l = x; r = x; }
+      if (l >= 0 && r - l > fw * 0.3) { Ls.push(l); Rs.push(r); bottom = y; }
+    }
+    if (Ls.length < 4) continue;
+    Ls.sort((a, b) => a - b); Rs.sort((a, b) => a - b);
+    const L = Ls[Math.floor(Ls.length * 0.04)] * k, R = (Rs[Math.ceil(Rs.length * 0.96) - 1] + 1) * k;
+    bands.push({ L, R, c: (L + R) / 2, half: (R - L) / 2, yA: chin[1] * k, yB: (chin[1] + faceH * 0.8) * k, yE: bottom * k, g });
+  }
+  const amt = 0.12 * p.thin, fade = S.GH * 0.04;
+  for (const b of bands) {
+    const DL = Math.max(0, Math.min(b.half * 0.6, b.L)), DR = Math.max(0, Math.min(b.half * 0.6, S.GW - b.R));
+    for (let yy = 0; yy < h; yy++) {
+      const Y = (yy + 0.5) * sy; if (Y <= b.yA || Y > b.yE + fade) continue;
+      const t = Math.min(1, (Y - b.yA) / Math.max(1, b.yB - b.yA)), rw = t * t * (3 - 2 * t) * (Y > b.yE ? 1 - (Y - b.yE) / fade : 1) * b.g;
+      if (rw <= 0) continue;
+      for (let xx = 0; xx < w; xx++) {
+        const X = (xx + 0.5) * sx, side = X >= b.c ? 1 : -1, D = side > 0 ? DR : DL, d = Math.abs(X - b.c);
+        if (d >= b.half + D) continue;
+        const del = Math.min(b.half * amt * rw, D * 0.5); if (del <= 0) continue;
+        const src = d <= b.half - del ? d * b.half / (b.half - del) : b.half + (d - (b.half - del)) * D / (D + del);
+        F[(yy * w + xx) * 2] += side * (src - d) / S.GW;
+      }
+    }
+  }
+}
 function shpAt(x, y) {
   const Q = S.shp; if (!Q) return [0, 0];
-  const s2 = liqSample(Q.d, Q.w, Q.h, x / S.GW * Q.w - 0.5, y / S.GH * Q.h - 0.5); return [s2[0] * S.GW, s2[1] * S.GH];
+  const s2 = liqSample(Q.d, Q.w, Q.h, x / S.GW * Q.w - 0.5, y / S.GH * Q.h - 0.5), kr = 1 - LRS; return [s2[0] * S.GW * kr, s2[1] * S.GH * kr];
 }
 function srcOf(ws, x, y) {
+  if (LRS > 0) { const r0 = LRS; LRS = 0; const q = srcOf(ws, x, y); LRS = r0; return [q[0] + (x - q[0]) * r0, q[1] + (y - q[1]) * r0]; }
   for (let w = ws.length - 1; w >= 0; w--) {
     const q = ws[w];
     if (q.t === 'seg') {
@@ -4617,11 +4676,10 @@ wrap.addEventListener('wheel', e => {
   if (!S.GW) return;
   e.preventDefault();
   const r = wrap.getBoundingClientRect();
-  if (e.ctrlKey || e.metaKey) { zoomAt(e.clientX - r.left, e.clientY - r.top, V.s * Math.exp(-e.deltaY * 0.0015)); return; }
+  if (!e.altKey) { zoomAt(e.clientX - r.left, e.clientY - r.top, V.s * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015))); return; }   // lăn chuột: phóng to / thu nhỏ tại chỗ con trỏ
+  // Alt + lăn chuột: đổi cỡ cọ
   if (mkActive() && mkCur() && mkCur().type === 'brush') { const el = $('#mkSize'), v = +el.value; el.value = Math.max(+el.min, Math.min(+el.max, e.deltaY < 0 ? v * 1.12 + 1 : v / 1.12 - 1)); syncOutputs(); return; }
   if (healMode || liqMode || beMode || mdbMode) { brushResize(e.deltaY < 0, Math.min(3, Math.max(1, Math.abs(e.deltaY) / 60))); showBrush(e); return; }
-  if (e.shiftKey) V.tx -= e.deltaY; else { V.tx -= e.deltaX; V.ty -= e.deltaY; }
-  applyView();
 }, { passive: false });
 const ZL_KEY = 'photoai.zoomLvl';
 try { const v = localStorage.getItem(ZL_KEY); if (v) $('#zoomLvl').value = v; } catch (e) { }
@@ -4647,7 +4705,8 @@ function geoMap(x, y) {
   qx *= k; qy *= k; qx *= 1 + g[1] * qy; qy *= 1 + g[2] * qx; const n = 1 + Math.abs(g[1]) + Math.abs(g[2]); return [cx + qx / n * cx, cy + qy / n * cy];
 }
 function rotMap(x, y) { const r = rotParams(); if (!r) return geoMap(x, y); const dx = (x - S.GW / 2) / r[2], dy = (y - S.GH / 2) / r[2]; return geoMap(S.GW / 2 + r[0] * dx - r[1] * dy, S.GH / 2 + r[1] * dx + r[0] * dy); }
-function screenToImg(e) { const rect = imgRect(); return rotMap((e.clientX - rect.left) * S.GW / rect.width, (e.clientY - rect.top) * S.GH / rect.height); }
+let LRS = 0;   // mức khôi phục hình dạng (cọ Khôi phục của Liquify) tại điểm vừa đổi toạ độ
+function screenToImg(e) { LRS = 0; const rect = imgRect(); return rotMap((e.clientX - rect.left) * S.GW / rect.width, (e.clientY - rect.top) * S.GH / rect.height); }
 function toImg(e) {
   let [x, y] = screenToImg(e);
   if (S.liq && S.liqUsed) { const d = liqAt(x, y); x += d[0]; y += d[1]; }
@@ -4660,14 +4719,17 @@ const liqR = () => Math.max(3, (+$('#liqSize').value / 100) * Math.max(S.GW, S.G
 function ensureLiq() {
   if (S.liq) return S.liq;
   const L = 384, w = S.GW >= S.GH ? L : Math.max(8, Math.round(L * S.GW / S.GH)), h = S.GW >= S.GH ? Math.max(8, Math.round(L * S.GH / S.GW)) : L;
-  S.liq = { w, h, d: new Float32Array(w * h * 2) }; S.item.liq = S.liq; S.liqVer = S.liqVer || 0;
+  S.liq = { w, h, d: new Float32Array(w * h * 2), m: new Float32Array(w * h) }; S.item.liq = S.liq; S.liqVer = S.liqVer || 0;
   return S.liq;
 }
 function uploadLiq() {
   const { gl } = GL, L = S.liq; if (!L) return;
   gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, GL.tLiq);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, L.w, L.h, 0, gl.RG, gl.FLOAT, L.d);
-  S.liqUsed = L.d.some(v => v !== 0);
+  if (!L.m || L.m.length !== L.w * L.h) L.m = new Float32Array(L.w * L.h);
+  const N = L.w * L.h, T = new Float32Array(N * 4);
+  for (let i = 0; i < N; i++) { T[i * 4] = L.d[i * 2]; T[i * 4 + 1] = L.d[i * 2 + 1]; T[i * 4 + 2] = L.m[i]; }
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, L.w, L.h, 0, gl.RGBA, gl.FLOAT, T);
+  S.liqUsed = L.d.some(v => v !== 0) || L.m.some(v => v !== 0);
 }
 function liqSample(d, w, h, u, v) {   // u, v: toạ độ ô (bilinear)
   u = Math.min(w - 1.001, Math.max(0, u)); v = Math.min(h - 1.001, Math.max(0, v));
@@ -4676,7 +4738,9 @@ function liqSample(d, w, h, u, v) {   // u, v: toạ độ ô (bilinear)
 }
 function liqAt(x, y) {   // dịch chuyển (pixel ảnh) tại điểm ảnh x, y
   const L = S.liq; if (!L) return [0, 0];
-  const s = liqSample(L.d, L.w, L.h, x / S.GW * L.w - 0.5, y / S.GH * L.h - 0.5); return [s[0] * S.GW, s[1] * S.GH];
+  const s = liqSample(L.d, L.w, L.h, x / S.GW * L.w - 0.5, y / S.GH * L.h - 0.5);
+  if (L.m) { const u = Math.min(L.w - 1, Math.max(0, Math.round(x / S.GW * L.w - 0.5))), v = Math.min(L.h - 1, Math.max(0, Math.round(y / S.GH * L.h - 0.5))); LRS = L.m[v * L.w + u] || 0; }
+  return [s[0] * S.GW, s[1] * S.GH];
 }
 function liqStep(cx, cy, vx, vy) {
   const L = ensureLiq(), R = liqR(), st = +$('#liqStr').value / 100, old = L.d.slice(), sx = S.GW / L.w, sy = S.GH / L.h;
@@ -4688,7 +4752,7 @@ function liqStep(cx, cy, vx, vy) {
     if (liqMode === 'push') { xs = x - vx * w; ys = y - vy * w; }
     else if (liqMode === 'bloat') { xs = cx + (x - cx) * (1 - 0.06 * w); ys = cy + (y - cy) * (1 - 0.06 * w); }
     else if (liqMode === 'pucker') { xs = cx + (x - cx) * (1 + 0.06 * w); ys = cy + (y - cy) * (1 + 0.06 * w); }
-    else if (liqMode === 'restore') { L.d[i] = old[i] * (1 - 0.2 * w); L.d[i + 1] = old[i + 1] * (1 - 0.2 * w); continue; }
+    else if (liqMode === 'restore') { L.d[i] = old[i] * (1 - 0.2 * w); L.d[i + 1] = old[i + 1] * (1 - 0.2 * w); if (L.m) { const j = i >> 1; L.m[j] += (1 - L.m[j]) * 0.2 * w; } continue; }   // khôi phục cả Liquify và nhóm Sửa hình dạng
     const o = liqSample(old, L.w, L.h, xs / sx - 0.5, ys / sy - 0.5);
     L.d[i] = o[0] + (xs - x) / S.GW; L.d[i + 1] = o[1] + (ys - y) / S.GH;
   }
@@ -4696,12 +4760,12 @@ function liqStep(cx, cy, vx, vy) {
 }
 function liqCommit() {
   const it = S.item; S.liqVer = (S.liqVer || 0) + 1; it.liqVer = S.liqVer;
-  (it.liqStore ||= new Map()).set(S.liqVer, S.liq.d.slice());
+  { const L = S.liq, sv = new Float32Array(L.d.length + (L.m ? L.m.length : 0)); sv.set(L.d); if (L.m) sv.set(L.m, L.d.length); (it.liqStore ||= new Map()).set(S.liqVer, sv); }
   markEdited(); commitHist();
 }
 function clearLiquify() {
   if (!S.liq || !S.liqUsed) return;
-  S.liq.d.fill(0); uploadLiq(); liqCommit(); drawGL();
+  S.liq.d.fill(0); if (S.liq.m) S.liq.m.fill(0); uploadLiq(); liqCommit(); drawGL();
 }
 // ----- Cọ vùng (da cơ thể, má hồng): bôi thêm / bôi bớt, lưu riêng từng ảnh ở độ phân giải phân tích -----
 const BT = {
@@ -4992,12 +5056,20 @@ window.addEventListener('keydown', e => {
   if (e.key === '+' || e.key === '=') zoomBy(1.25);
   if (e.key === '-') zoomBy(0.8);
 });
+let escOn = false, escT = 0;
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.repeat || !S.GW || cropMode || isTextField(e.target)) return;
+  if (!escOn) { escOn = true; escT = performance.now(); if (!holding) hold(true); }
+  else { escOn = false; if (holding) hold(false); }
+});
 window.addEventListener('keyup', e => {
+  if (e.key === 'Escape' && escOn && performance.now() - escT > 400) { escOn = false; if (holding) hold(false); }
   if (e.key === '\\' && holding) hold(false);
   if (e.code === 'Space') { spaceDown = false; wrap.classList.remove('space'); }
 });
+function isTextField(t) { return !!t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || (t.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|color|file)$/.test(t.type))); }
 window.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || (!healMode && !liqMode && !beMode && !mdbMode)) return;
+  if (isTextField(e.target) || (!healMode && !liqMode && !beMode && !mdbMode)) return;
   if (e.code === 'Space') { spaceDown = true; wrap.classList.add('space'); brushEl.style.display = 'none'; e.preventDefault(); }
   if (e.key === '[' || e.key === ']') brushResize(e.key === ']');
 });
@@ -5009,8 +5081,8 @@ function brushResize(up, n = 1) {
 // Space: bấm nhanh = zoom vào/ra (như Lightroom); giữ Space + kéo = di chuyển ảnh. Q = bật/tắt cọ xóa mụn
 let spaceT = 0, spaceUsed = false;
 window.addEventListener('keydown', e => {
-  if (!S.GW || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
-  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) { spaceT = performance.now(); spaceUsed = false; spaceDown = true; wrap.classList.add('space'); brushEl.style.display = 'none'; } }
+  if (!S.GW || isTextField(e.target)) return;
+  if (e.code === 'Space') { e.preventDefault(); const ae = document.activeElement; if (ae && ae !== document.body && /^(BUTTON|INPUT)$/.test(ae.tagName)) ae.blur(); if (!e.repeat) { spaceT = performance.now(); spaceUsed = false; spaceDown = true; wrap.classList.add('space'); brushEl.style.display = 'none'; } }
   if ((e.key === 'q' || e.key === 'Q') && !e.ctrlKey && !e.metaKey && !e.altKey && !cropMode) {
     e.preventDefault();
     if (!healMode) { document.querySelector('[data-tab=tools]').click(); setTool('heal'); } else setTool('heal');
@@ -5022,7 +5094,8 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('keyup', e => {
   if (e.code !== 'Space' || !S.GW) return;
-  if (!spaceUsed && performance.now() - spaceT < 350 && !(e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) toggleZoomAt(lastMouse && lastMouse[0], lastMouse && lastMouse[1]);
+  e.preventDefault();
+  if (!spaceUsed && performance.now() - spaceT < 350 && !isTextField(e.target)) toggleZoomAt(lastMouse && lastMouse[0], lastMouse && lastMouse[1]);
 });
 
 // ----- Dodge & Burn thủ công: mặt nạ sáng/tối (−1…+1) lưu riêng từng ảnh, áp trên card đồ họa -----
@@ -5408,7 +5481,7 @@ function setTool(t) {
   if (t === 'crop') setCropMode(true);
   if (t === 'mdb') setMdbMode('dodge');
 }
-document.querySelectorAll('.toolBtn').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+document.querySelectorAll('.toolBtn').forEach(b => b.addEventListener('click', () => { if (b.classList.contains('topTool') && curTool !== b.dataset.tool) { const tb = document.querySelector('[data-tab=tools]'); if (tb && !tb.classList.contains('on')) tb.click(); } setTool(b.dataset.tool); b.blur(); }));
 // tắt công cụ khi rời tab
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { if (t.dataset.tab !== 'tools' && curTool) setTool(curTool); }));
 
@@ -6219,7 +6292,6 @@ const aiBlemKey = () => {
   if (!EN.retouch) return '';
   const parts = [];
   // Xóa khuyết điểm tự động đang tạm tắt (đã ẩn thanh): không tạo lớp sửa nào dù cài đặt cũ còn lưu mức
-  if (DESK) for (const k of WRK_AI) if (+$('#' + k).value > 0) parts.push(k + $('#' + k).value);
   { const fr = faceRestoreAmt(); if (DESK && fr > 0) parts.push('F' + fr); }
   // Xóa tóc lẻ: đã bỏ (không tạo lớp sửa dù cài đặt cũ còn lưu mức)
 
@@ -7500,7 +7572,7 @@ async function sessSave() {
   saveCurrent(); if (S.item) { S.item.crop = S.crop ? { ...S.crop } : null; S.item.rot = S.rot || 0; }
   const meta = { v: 1, cur, items: items.map(it => ({ sid: it.sid, name: it.name, params: it.params || null, edited: !!it.edited, sel: !!it.sel,
     masks: (it.masks || []).map(m => ({ ...m, _a: null, _k: null, _sky: null, br: m.br ? { w: m.br.w, h: m.br.h, q: mdbQuant(m.br.d) } : null })),
-    crop: it.crop || null, rot: it.rot || 0, orient: it.orient || null, autoPending: !!it.autoPending, autoBase: it.autoBase || null, mdb: it.mdb ? { w: it.mdb.w, h: it.mdb.h, q: mdbQuant(it.mdb.d) } : null, liq: it.liq ? { w: it.liq.w, h: it.liq.h, d: it.liq.d } : null,
+    crop: it.crop || null, rot: it.rot || 0, orient: it.orient || null, autoPending: !!it.autoPending, autoBase: it.autoBase || null, mdb: it.mdb ? { w: it.mdb.w, h: it.mdb.h, q: mdbQuant(it.mdb.d) } : null, liq: it.liq ? { w: it.liq.w, h: it.liq.h, d: it.liq.d, m: it.liq.m || null } : null,
     spots: (it.spots || []).map(st => ({ st: { ...st }, patch: aiPatch.get(st) || null })),
     ed: Object.fromEntries(['faceEdit', 'bodyEdit', 'blushEdit', 'fsEdit', 'hrEdit'].filter(k => it[k]).map(k => [k, it[k]])) })) };
   meta.proj = curProj || null;
@@ -7610,7 +7682,7 @@ $('#clearAllBtn').addEventListener('click', async () => {
 function itemFromMeta(m, f) {
   const spots = (m.spots || []).map(x => { if (x.patch) aiPatch.set(x.st, x.patch); return x.st; });
   const it = { file: f.file, rawFile: f.rawFile || undefined, name: m.name, params: m.params, spots, edited: m.edited, sel: m.sel, sid: m.sid, crop: m.crop, rot: m.rot,
-    liq: m.liq ? { w: m.liq.w, h: m.liq.h, d: m.liq.d } : null, liqVer: m.liq ? 1 : 0, orient: m.orient || null, autoPending: !!m.autoPending, autoBase: m.autoBase || null,
+    liq: m.liq ? { w: m.liq.w, h: m.liq.h, d: m.liq.d, m: m.liq.m || null } : null, liqVer: m.liq ? 1 : 0, orient: m.orient || null, autoPending: !!m.autoPending, autoBase: m.autoBase || null,
     mdb: m.mdb ? { w: m.mdb.w, h: m.mdb.h, d: mdbDequant(m.mdb.q) } : null, mdbVer: m.mdb ? 1 : 0,
     masks: (m.masks || []).map(k => ({ ...k, br: k.br ? { w: k.br.w, h: k.br.h, d: mdbDequant(k.br.q) } : null })) };
   const VK = { faceEdit: 'feVer', bodyEdit: 'beVer', blushEdit: 'blVer', fsEdit: 'fsVer', hrEdit: 'hrVer' };
