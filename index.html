@@ -380,7 +380,7 @@ body.noHist #histCv{display:none}
 </style>
 <style>
 nav .tab[hidden],.sec[hidden]{display:none !important}
-  #sunDir{flex-wrap:wrap} #sunDir button{flex:1 1 30%;min-width:0} #sunAna{margin:8px 0 10px;font-size:12.5px}
+  #sunDir{flex-wrap:wrap} #sunDir button{flex:1 1 30%;min-width:0} #sunMode button{flex:1 1 45%;min-width:0} #sunAna{margin:8px 0 10px;font-size:12.5px}
   .sunAdd{width:100%;height:40px;border:0;border-radius:9px;background:linear-gradient(90deg,#f2a516,#f07b16) !important;color:#fff !important;font-weight:700;font-size:14.5px}
   #canvasWrap.sunPick,#canvasWrap.sunPick *{cursor:crosshair !important}
 #idView{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;background:var(--stage)}
@@ -894,12 +894,31 @@ nav .tab[hidden],.sec[hidden]{display:none !important}
       </div>
       <div class="pane" data-pane="sun">
         <div class="paneHead"><b>Nắng AI</b>
-          <label class="switch" title="Bật / tắt nắng"><input type="checkbox" id="en_sun"><i></i></label></div>
+          <label class="switch" title="Bật / tắt ánh sáng"><input type="checkbox" id="en_sun"><i></i></label></div>
         <div class="sec">
-          <h3>Hướng nắng</h3>
-          <div class="btns seg" id="sunDir"><button data-v="auto" class="on">Tự động</button><button data-v="left">Trái</button><button data-v="right">Phải</button><button data-v="top">Trên</button><button data-v="back">Ngược sáng</button><button data-v="pick" title="Bấm vào ảnh để đặt nguồn nắng">📍</button></div>
+          <h3>Kiểu ánh sáng</h3>
+          <div class="btns seg" id="sunMode"><button data-v="front" class="on">Tự nhiên trước mặt</button><button data-v="sunset">Hoàng hôn ven tóc</button></div>
+        </div>
+        <div class="sec">
+          <h3>Hướng sáng</h3>
+          <div class="btns seg" id="sunDir"></div>
           <p class="hint" id="sunAna"></p>
-          <button class="primary sunAdd" id="sunAdd" disabled>☀ Thêm nắng</button>
+          <button class="primary sunAdd" id="sunAdd" disabled>☀ Thêm ánh sáng</button>
+        </div>
+        <div class="sec" id="fsunOpts" hidden>
+          <h3>Tinh chỉnh ánh sáng</h3>
+          <div class="row"><span>Độ sáng</span><input type="range" id="fsun_k" min="0" max="100" value="55"><output></output></div>
+          <div class="row"><span>Độ rộng vệt sáng</span><input type="range" id="fsun_beamW" min="0" max="100" value="35"><output></output></div>
+          <div class="row"><span>Độ mềm mép sáng</span><input type="range" id="fsun_beamSoft" min="0" max="100" value="75"><output></output></div>
+          <div class="row"><span>Sáng vùng nhô cao</span><input type="range" id="fsun_face" min="0" max="100" value="55"><output></output></div>
+          <div class="row"><span>Bóng vùng lõm</span><input type="range" id="fsun_model" min="0" max="100" value="50"><output></output></div>
+          <div class="row"><span>Đèn phụ</span><input type="range" id="fsun_fill" min="0" max="100" value="25"><output></output></div>
+          <div class="row"><span>Sáng nền</span><input type="range" id="fsun_pool" min="0" max="100" value="40"><output></output></div>
+          <div class="row"><span>Bóng đổ lên nền</span><input type="range" id="fsun_cast" min="0" max="100" value="30"><output></output></div>
+          <div class="row"><span>Tối ngoài vệt sáng</span><input type="range" id="fsun_shadow" min="0" max="100" value="40"><output></output></div>
+          <div class="row"><span>Độ ấm</span><input type="range" id="fsun_warm" min="0" max="100" value="35"><output></output></div>
+          <div class="row"><span>Làm tối ảnh gốc</span><input type="range" id="fsun_dark" min="0" max="100" value="10"><output></output></div>
+          <div class="btns"><button id="fsunReset" title="Đặt lại các thanh ánh sáng">↺ Đặt lại</button></div>
         </div>
         <div class="sec" id="sunOpts" hidden>
           <h3>Tinh chỉnh nắng</h3>
@@ -939,7 +958,7 @@ nav .tab[hidden],.sec[hidden]{display:none !important}
         <div class="about">
           <img class="aboutLogo" alt="" src="data:image/png;base64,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">
           <div class="aboutName">HONGVU <span>AI</span></div>
-          <div class="aboutVer" id="aboutVer">Phiên bản 2.5.3 · 2026</div>
+          <div class="aboutVer" id="aboutVer">Phiên bản 2.5.4 · 2026</div>
           <dl>
             <dt>Tác giả</dt><dd>Phi Hồng</dd>
             <dt>SĐT / Zalo</dt><dd>0971318088</dd>
@@ -2603,7 +2622,7 @@ async function findFaces(src, GW, GH) {
     } catch (e) { console.error(e); }
     if (!best || bd > side * 0.25) continue;
     if (faces.some(f => iou(f.bx, best.bx) > 0.3)) continue;
-    faces.push({ pts: best.lm.map(q => [cx - side / 2 + q.x * side, cy - side / 2 + q.y * side]), bx: best.bx });
+    faces.push({ pts: best.lm.map(q => [cx - side / 2 + q.x * side, cy - side / 2 + q.y * side, (q.z || 0) * side]), bx: best.bx });
   }
   // 3b) Loại "mặt giả" (nắm tay, đầu gối, hoa văn…): mặt thật có tròng mắt tối hơn da má rõ rệt, hai mắt cân đối
   for (let fi = faces.length - 1; fi >= 0; fi--) {
@@ -2704,7 +2723,7 @@ async function analyzeData(work, src) {
   $('#info').textContent = 'Đang tìm khuôn mặt…';
   const found = faceLM ? await findFaces(src, sw, sh) : [];
   const faceInfo = found.map(f => {
-    const lm = f.pts.map(([x, y]) => [x * k, y * k]);
+    const lm = f.pts.map(([x, y, z]) => [x * k, y * k, (z || 0) * k]);
     const xs = OVAL.map(i => lm[i][0]), ys = OVAL.map(i => lm[i][1]);
     const fwd = Math.max(...xs) - Math.min(...xs), fh = Math.max(...ys) - Math.min(...ys);
     const fi = { lm, fw: fwd, fh, cx: (Math.max(...xs) + Math.min(...xs)) / 2, cy: (Math.max(...ys) + Math.min(...ys)) / 2, age: f.age, gender: f.gender, gp: f.gp };
@@ -3354,35 +3373,48 @@ const DEFAULTS = Object.fromEntries(SLIDERS.map(k => [k, k === 'texture' ? 45 : 
 for (const k of ['cNgu', 'cLine', 'fsHi', 'fsLo', 'fsHiB', 'fsLoB', 'clSm', 'clLg']) DEFAULTS[k] = 50;
 DEFAULTS.aiBlemSens = 0; DEFAULTS.aiBlemAmt = 100; DEFAULTS.fsAmt = 80; DEFAULTS.fsHP = 40; DEFAULTS.fsGB = 35;
 DEFAULTS.filterKey = 'none'; DEFAULTS.lipIdx = 0; DEFAULTS.skinIdx = 0;
-// ===================== NẮNG AI: rọi nắng giả theo hướng (má, viền tóc, vai) — không tia, không vệt =====================
+// ===================== NẮNG AI: 2 kiểu — Tự nhiên trước mặt (dựng khối 3D) · Hoàng hôn ven tóc =====================
 const SUN_DEF = { k: 55, beamW: 45, beamSoft: 60, rim: 70, face: 0, glow: 40, rays: 0, grade: 60, warm: 65, dark: 10, shadow: 30 };
 const SUN_KEYS = Object.keys(SUN_DEF);
+const FSUN_DEF = { k: 55, beamW: 35, beamSoft: 75, face: 55, model: 50, fill: 25, pool: 40, cast: 30, shadow: 40, warm: 35, dark: 10 };
+const FSUN_KEYS = Object.keys(FSUN_DEF);
 for (const k of SUN_KEYS) DEFAULTS['sun_' + k] = SUN_DEF[k];
-var SUN = { on: false, dir: 'auto', src: null, seed: 1 }, sunPick = false, sunMapKey = '', sunMap = null, sunMk = null, sunUIFor = null;
-function sunVals() { const o = {}; for (const k of SUN_KEYS) { const el = $('#sun_' + k); o[k] = el ? +el.value : SUN_DEF[k]; } return o; }
-function sunState() { return { on: SUN.on, dir: SUN.dir, src: SUN.src ? SUN.src.slice() : null, seed: SUN.seed, v: sunVals() }; }
+for (const k of FSUN_KEYS) DEFAULTS['fsun_' + k] = FSUN_DEF[k];
+const SUN_FDIR = { fl: [-0.8, -0.55], c: [0, -0.45], fr: [0.8, -0.55], top: [0, -1] };
+const SUN_NM = { left: 'Trái', right: 'Phải', top: 'Trên', back: 'Ngược sáng' }, SUN_FN = { fl: 'Trước trái', c: 'Chính diện', fr: 'Trước phải', top: 'Trên' };
+var SUN = { on: false, mode: 'front', dir: 'auto', fdir: 'auto', src: null, fv: null, seed: 1 }, sunPick = false, sunMapKey = '', sunMap = null, sunMk = null, sunDepth = null, sunUIFor = null;
+function sunValsOf(pre, KEYS, DEF) { const o = {}; for (const k of KEYS) { const el = $('#' + pre + k); o[k] = el ? +el.value : DEF[k]; } return o; }
+function sunVals() { return SUN.mode === 'front' ? { ...sunValsOf('fsun_', FSUN_KEYS, FSUN_DEF), glow: 0, rim: 0, rays: 0, grade: 0 } : sunValsOf('sun_', SUN_KEYS, SUN_DEF); }
+function sunState() { return { on: SUN.on, mode: SUN.mode, dir: SUN.dir, fdir: SUN.fdir, src: SUN.src ? SUN.src.slice() : null, fv: SUN.fv ? SUN.fv.slice() : null, seed: SUN.seed, v: sunValsOf('sun_', SUN_KEYS, SUN_DEF), fvals: sunValsOf('fsun_', FSUN_KEYS, FSUN_DEF) }; }
 function setSunState(o) {
-  o = o || {}; SUN.on = !!o.on; SUN.dir = o.dir || 'auto'; SUN.src = o.src ? o.src.slice() : null; SUN.seed = o.seed || 1;
+  o = o || {}; SUN.on = !!o.on; SUN.mode = o.mode || (o.v ? 'sunset' : 'front'); SUN.dir = o.dir || 'auto'; SUN.fdir = o.fdir || 'auto';
+  SUN.src = o.src ? o.src.slice() : null; SUN.fv = o.fv ? o.fv.slice() : null; SUN.seed = o.seed || 1;
   for (const k of SUN_KEYS) { const el = $('#sun_' + k); if (el) el.value = o.v && o.v[k] != null ? o.v[k] : SUN_DEF[k]; }
+  for (const k of FSUN_KEYS) { const el = $('#fsun_' + k); if (el) el.value = o.fvals && o.fvals[k] != null ? o.fvals[k] : FSUN_DEF[k]; }
   sunPickMode(false); sunUI();
 }
 function sunPickMode(on) { sunPick = !!on; const w = $('#canvasWrap'); if (w) w.classList.toggle('sunPick', sunPick); }
-const SUN_NM = { left: 'Trái', right: 'Phải', top: 'Trên', back: 'Ngược sáng' };
 function sunUI() {
   const en = $('#en_sun'); if (!en) return;
   en.checked = SUN.on;
-  const a = sunAnalyze();
-  document.querySelectorAll('#sunDir button').forEach(b => b.classList.toggle('on', b.dataset.v === SUN.dir));
-  $('#sunDir [data-v=auto]').textContent = a ? 'Tự động (' + SUN_NM[a.suggest] + ')' : 'Tự động';
-  $('#sunAdd').textContent = SUN.on ? '☀ Tạo lại nắng' : '☀ Thêm nắng';
+  const a = sunAnalyze(), front = SUN.mode === 'front';
+  document.querySelectorAll('#sunMode button').forEach(b => b.classList.toggle('on', b.dataset.v === SUN.mode));
+  const el = $('#sunDir'), cur = front ? SUN.fdir : SUN.dir;
+  const html = front
+    ? '<button data-v="auto">Tự động' + (a ? ' (' + SUN_FN[sunFrontAuto()] + ')' : '') + '</button>' + Object.keys(SUN_FN).map(k => '<button data-v="' + k + '">' + SUN_FN[k] + '</button>').join('') + '<button data-v="pick" title="Bấm vào ảnh để đặt hướng sáng">📍</button>'
+    : '<button data-v="auto">Tự động' + (a ? ' (' + SUN_NM[a.suggest] + ')' : '') + '</button>' + Object.keys(SUN_NM).map(k => '<button data-v="' + k + '">' + SUN_NM[k] + '</button>').join('') + '<button data-v="pick" title="Bấm vào ảnh để đặt nguồn nắng">📍</button>';
+  if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+  el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === cur));
+  const lb = front ? 'ánh sáng' : 'nắng';
+  $('#sunAdd').textContent = (SUN.on ? '☀ Tạo lại ' : '☀ Thêm ') + lb;
   $('#sunAdd').disabled = !S.item;
-  $('#sunOpts').hidden = !SUN.on;
-  $('#sunAna').textContent = sunPick ? 'Bấm vào ảnh để đặt nguồn nắng…'
-    : a ? 'Ánh sáng: ' + a.light + ' · Hướng mặt: ' + a.face + ' · Nền: ' + a.bg + ' · Đề xuất: nắng ' + SUN_NM[a.suggest]
-    : 'Phần mềm tự nhận diện mặt, tóc, vai rồi rọi nắng theo hướng phù hợp.';
+  $('#sunOpts').hidden = !SUN.on || front; $('#fsunOpts').hidden = !SUN.on || !front;
+  $('#sunAna').textContent = sunPick ? (front ? 'Bấm vào ảnh để đặt hướng sáng…' : 'Bấm vào ảnh để đặt nguồn nắng…')
+    : a ? 'Ánh sáng: ' + a.light + ' · Hướng mặt: ' + a.face + ' · Nền: ' + a.bg + ' · Đề xuất: ' + (front ? 'sáng ' + SUN_FN[sunFrontAuto()] : 'nắng ' + SUN_NM[a.suggest])
+    : 'Phần mềm tự nhận diện mặt, tóc, vai rồi rọi sáng theo hướng phù hợp.';
 }
 function sunFaceBox(f) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const i of OVAL) { const q = f[i]; x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); } return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 }; }
-// phân tích ánh sáng sẵn có của ảnh → đề xuất hướng nắng
+// phân tích ánh sáng sẵn có của ảnh → đề xuất hướng
 function sunAnalyze() {
   const it = S.item; if (!it || !S.R || !S.W) return null;
   if (it.sunAna && it.sunAnaFor === S.R) return it.sunAna;
@@ -3398,15 +3430,15 @@ function sunAnalyze() {
     const lL = patch(ch.L[0], ch.L[1], rad), lR = patch(ch.R[0], ch.R[1], rad), lT = patch(f[151][0], f[151][1], rad), lB = patch(f[199][0], f[199][1], rad);
     const avg = (lL + lR) / 2 || 1, dx = (lR - lL) / avg, dy = (lT - lB) / avg;
     a.light = Math.abs(dx) > 0.08 ? (dx < 0 ? 'Từ trái' : 'Từ phải') : (dy > 0.1 ? 'Từ trên' : 'Sáng đều');
-    const lightSide = Math.abs(dx) > 0.08 ? (dx < 0 ? 'left' : 'right') : null;
+    a.lightSide = Math.abs(dx) > 0.08 ? (dx < 0 ? 'left' : 'right') : null;
     const mid = (f[234][0] + f[454][0]) / 2, yaw = (f[1][0] - mid) / (bx.w || 1);
     a.face = yaw < -0.05 ? 'Quay sang trái' : yaw > 0.05 ? 'Quay sang phải' : 'Nhìn thẳng';
-    const faceSide = yaw < -0.05 ? 'left' : yaw > 0.05 ? 'right' : null;
+    a.faceSide = yaw < -0.05 ? 'left' : yaw > 0.05 ? 'right' : null;
     let s = 0, c = 0; const yMax = Math.max(1, Math.min(bx.y0, H * 0.25));
     for (let y = 0; y < yMax; y += st) for (let x = 0; x < W; x += st) { if (x > bx.x0 && x < bx.x1) continue; s += lum(y * W + x); c++; }
     const bg = c ? s / c : avg, backlit = bg / avg > 1.35;
     a.bg = backlit ? 'Sáng hơn mặt' : bg / avg < 0.75 ? 'Tối hơn mặt' : 'Tương đương mặt';
-    a.suggest = backlit ? 'back' : (lightSide || faceSide || 'left');
+    a.suggest = backlit ? 'back' : (a.lightSide || a.faceSide || 'left');
   } else {
     let sl = 0, sr = 0, cl = 0, cr = 0;
     for (let y = 0; y < H; y += st) for (let x = 0; x < W; x += st) { const v = lum(y * W + x); if (x < W / 2) { sl += v; cl++; } else { sr += v; cr++; } }
@@ -3435,11 +3467,17 @@ function sunAnalyze() {
     } }
   it.sunAna = a; it.sunAnaFor = S.R; return a;
 }
+// hướng: kiểu Hoàng hôn (nguồn nắng ngoài khung) · kiểu Trước mặt (vectơ hướng sáng)
 function sunDirNow() { const a = sunAnalyze(); return SUN.dir === 'auto' || (SUN.dir === 'pick' && !SUN.src) ? (a && a.suggest || 'left') : SUN.dir; }
 function sunSrcNow() {
   if (SUN.dir === 'pick' && SUN.src) return { src: SUN.src, back: false };
   const d = sunDirNow(), sp = (sunAnalyze() || {}).sunSpot;
   return { src: { left: [-0.25, -0.2], right: [1.25, -0.2], top: [sp ? sp[0] : 0.5, -0.5], back: [sp ? sp[0] : 0.5, -0.25] }[d] || [-0.25, -0.2], back: d === 'back' };
+}
+function sunFrontAuto() { const a = sunAnalyze() || {}; if (a.lightSide) return a.lightSide === 'left' ? 'fl' : 'fr'; if (a.faceSide) return a.faceSide === 'left' ? 'fl' : 'fr'; return 'fl'; }
+function sunFrontNow() {
+  if (SUN.fdir === 'pick' && SUN.fv) return { fv: SUN.fv, name: 'pick' };
+  const d = SUN.fdir === 'auto' || SUN.fdir === 'pick' ? sunFrontAuto() : SUN.fdir; return { fv: SUN_FDIR[d] || SUN_FDIR.fl, name: d };
 }
 function sunRng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const sunSS = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -3461,18 +3499,29 @@ function sunRs(src, sw, sh, dw, dh) {
 }
 const sunSample = (a, w, h, x, y) => { if (x < 0 || y < 0 || x > w - 1 || y > h - 1) return 0; const x0 = x | 0, y0 = y | 0, tx = x - x0, ty = y - y0, x1 = Math.min(w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1);
   return (a[y0 * w + x0] * (1 - tx) + a[y0 * w + x1] * tx) * (1 - ty) + (a[y1 * w + x0] * (1 - tx) + a[y1 * w + x1] * tx) * ty; };
-// bản đồ ánh sáng (≤720px): chùm nắng, viền tóc / vai, phía râm, hơi nắng → 2 texture cho shader
-function buildSunMap(p) {
-  const W0 = S.W, H0 = S.H, sc = Math.min(1, 720 / Math.max(W0, H0));
-  const lw = Math.max(8, Math.round(W0 * sc)), lh = Math.max(8, Math.round(H0 * sc)), n = lw * lh;
+function sunMasks(lw, lh) {
   if (!sunMk || sunMk.forR !== S.R || sunMk.lw !== lw || sunMk.lh !== lh) {
-    const sg = S.sunSeg, z = () => new Float32Array(n);
+    const W0 = S.W, H0 = S.H, n = lw * lh, sg = S.sunSeg, z = () => new Float32Array(n);
     sunMk = { forR: S.R, lw, lh, P: S.person ? sunRs(S.person, W0, H0, lw, lh) : null,
       Hm: sg ? sunRs(sg.hair, sg.w, sg.h, lw, lh) : z(),
       Sk: sg ? sunRs(sg.skin, sg.w, sg.h, lw, lh) : S.skin ? sunRs(S.skin, W0, H0, lw, lh) : z(),
       F: sg ? sunRs(sg.face, sg.w, sg.h, lw, lh) : S.skF ? sunRs(S.skF, W0, H0, lw, lh) : z() };
   }
-  const { P, Hm, Sk, F } = sunMk, faces = (S.faceInfo || []).map(f => f.lm);
+  return sunMk;
+}
+function sunUpload(L, SH, WA, BL, RM, P, lw, lh) {
+  const n = lw * lh, A = new Float32Array(n * 4), Bt = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++) { A[i * 4] = L[i]; A[i * 4 + 1] = SH[i]; A[i * 4 + 2] = WA[i]; A[i * 4 + 3] = BL[i]; Bt[i * 2] = RM[i]; Bt[i * 2 + 1] = P ? P[i] : 0; }
+  const { gl } = GL;
+  gl.activeTexture(gl.TEXTURE13); gl.bindTexture(gl.TEXTURE_2D, GL.tSunA); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, lw, lh, 0, gl.RGBA, gl.FLOAT, A);
+  gl.activeTexture(gl.TEXTURE14); gl.bindTexture(gl.TEXTURE_2D, GL.tSunB); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, lw, lh, 0, gl.RG, gl.FLOAT, Bt);
+  sunMap = { forR: S.R, lw, lh };
+}
+// ---- kiểu Hoàng hôn ven tóc: chùm nắng từ ngoài khung, viền tóc / vai sáng ----
+function buildSunMap(p) {
+  const W0 = S.W, H0 = S.H, sc = Math.min(1, 720 / Math.max(W0, H0));
+  const lw = Math.max(8, Math.round(W0 * sc)), lh = Math.max(8, Math.round(H0 * sc)), n = lw * lh;
+  const { P, Hm, Sk, F } = sunMasks(lw, lh), faces = (S.faceInfo || []).map(f => f.lm);
   const L = new Float32Array(n), SH = new Float32Array(n), WA = new Float32Array(n), BL = new Float32Array(n), RM = new Float32Array(n);
   const diag = Math.hypot(lw, lh), Sx = p.src[0] * lw, Sy = p.src[1] * lh;
   let Tx = lw / 2, Ty = lh / 2, pcx = lw / 2, pcy = lh / 2, psz = lw / 3;
@@ -3518,7 +3567,6 @@ function buildSunMap(p) {
     if (Ho) { const pm = P[i]; if (pm < 0.6) BL[i] += (1 - pm) * Ho[i] * (p.rim / 100) * (p.back ? 0.9 : 0.6 * I); }
     L[i] = l; SH[i] = sh;
   }
-  // mặt: phía hướng nguồn sáng sáng hơn, phía kia râm (chỉ khi nằm trong chùm)
   for (const f of faces) {
     const b = sunFaceBox(f), fcx = b.cx * sc, fcy = b.cy * sc, rx = b.w * sc * 0.6, ry = b.h * sc * 0.72;
     let lx = Sx - fcx, ly = Sy - fcy; const ll = Math.hypot(lx, ly) || 1; lx /= ll; ly /= ll;
@@ -3534,18 +3582,111 @@ function buildSunMap(p) {
     }
   }
   sunBlur(L, lw, lh, 2); sunBlur(SH, lw, lh, 3); sunBlur(RM, lw, lh, 1); sunBlur(BL, lw, lh, Math.max(3, diag * 0.02));
-  const A = new Float32Array(n * 4), Bt = new Float32Array(n * 2);
-  for (let i = 0; i < n; i++) { A[i * 4] = L[i]; A[i * 4 + 1] = SH[i]; A[i * 4 + 2] = WA[i]; A[i * 4 + 3] = BL[i]; Bt[i * 2] = RM[i]; Bt[i * 2 + 1] = P ? P[i] : 0; }
-  const { gl } = GL;
-  gl.activeTexture(gl.TEXTURE13); gl.bindTexture(gl.TEXTURE_2D, GL.tSunA); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, lw, lh, 0, gl.RGBA, gl.FLOAT, A);
-  gl.activeTexture(gl.TEXTURE14); gl.bindTexture(gl.TEXTURE_2D, GL.tSunB); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, lw, lh, 0, gl.RG, gl.FLOAT, Bt);
-  sunMap = { forR: S.R, lw, lh };
+  sunUpload(L, SH, WA, BL, RM, P, lw, lh);
+}
+// ---- kiểu Tự nhiên trước mặt: dựng khối 3D (bản đồ độ cao thân + lưới mặt) ----
+function sunDelaunay(pts) {
+  const n = pts.length; let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+  for (const q of pts) { minX = Math.min(minX, q[0]); minY = Math.min(minY, q[1]); maxX = Math.max(maxX, q[0]); maxY = Math.max(maxY, q[1]); }
+  const d = Math.max(maxX - minX, maxY - minY) * 20, mx = (minX + maxX) / 2, my = (minY + maxY) / 2;
+  const P = pts.map(q => [q[0], q[1]]).concat([[mx - d, my - d], [mx, my + d], [mx + d, my - d]]);
+  let tris = [[n, n + 1, n + 2]];
+  const circ = t => { const [a, b, c] = t.map(i => P[i]); const D = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1])) || 1e-9;
+    const ux = ((a[0] ** 2 + a[1] ** 2) * (b[1] - c[1]) + (b[0] ** 2 + b[1] ** 2) * (c[1] - a[1]) + (c[0] ** 2 + c[1] ** 2) * (a[1] - b[1])) / D;
+    const uy = ((a[0] ** 2 + a[1] ** 2) * (c[0] - b[0]) + (b[0] ** 2 + b[1] ** 2) * (a[0] - c[0]) + (c[0] ** 2 + c[1] ** 2) * (b[0] - a[0])) / D;
+    return [ux, uy, (a[0] - ux) ** 2 + (a[1] - uy) ** 2]; };
+  let cc = tris.map(circ);
+  for (let i = 0; i < n; i++) {
+    const q = P[i], bad = [], keep = [], keepC = [];
+    tris.forEach((t, k) => { const c = cc[k]; if ((q[0] - c[0]) ** 2 + (q[1] - c[1]) ** 2 < c[2]) bad.push(t); else { keep.push(t); keepC.push(c); } });
+    const edges = new Map();
+    for (const t of bad) for (const [a, b] of [[t[0], t[1]], [t[1], t[2]], [t[2], t[0]]]) { const k = a < b ? a + ',' + b : b + ',' + a; edges.set(k, (edges.get(k) || 0) + 1); }
+    tris = keep; cc = keepC;
+    for (const [k, v] of edges) { if (v !== 1) continue; const [a, b] = k.split(',').map(Number); const t = [a, b, i]; tris.push(t); cc.push(circ(t)); }
+  }
+  return tris.filter(t => t[0] < n && t[1] < n && t[2] < n);
+}
+function sunDistT(M, lw, lh, th) {
+  const n = lw * lh, INF = 1e9, dist = new Float32Array(n);
+  for (let i = 0; i < n; i++) dist[i] = M[i] > th ? INF : 0;
+  for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) { const i = y * lw + x; if (!dist[i]) continue; let v = dist[i];
+    if (x > 0) v = Math.min(v, dist[i - 1] + 1); if (y > 0) v = Math.min(v, dist[i - lw] + 1); if (x > 0 && y > 0) v = Math.min(v, dist[i - lw - 1] + 1.414); if (x < lw - 1 && y > 0) v = Math.min(v, dist[i - lw + 1] + 1.414); dist[i] = v; }
+  for (let y = lh - 1; y >= 0; y--) for (let x = lw - 1; x >= 0; x--) { const i = y * lw + x; if (!dist[i]) continue; let v = dist[i];
+    if (x < lw - 1) v = Math.min(v, dist[i + 1] + 1); if (y < lh - 1) v = Math.min(v, dist[i + lw] + 1); if (x < lw - 1 && y < lh - 1) v = Math.min(v, dist[i + lw + 1] + 1.414); if (x > 0 && y < lh - 1) v = Math.min(v, dist[i + lw - 1] + 1.414); dist[i] = v; }
+  return dist;
+}
+function sunDepthMap(lw, lh, sc, P) {
+  if (sunDepth && sunDepth.forR === S.R && sunDepth.lw === lw && sunDepth.lh === lh) return sunDepth.D;
+  const n = lw * lh, D = new Float32Array(n), diag = Math.hypot(lw, lh), faces = (S.faceInfo || []).map(f => f.lm);
+  if (P) { const dist = sunDistT(P, lw, lh, 0.5), Rg = diag * 0.06; for (let i = 0; i < n; i++) { const d = Math.min(dist[i], Rg); D[i] = Math.sqrt(Math.max(0, 2 * Rg * d - d * d)); } }
+  for (const f of faces) {
+    if (!f || !f[0] || f[0].length < 3 || f.length < 468) continue;
+    const pts = f.slice(0, 468).map(q => [q[0] * sc, q[1] * sc, -(q[2] || 0) * sc]), tris = sunDelaunay(pts);
+    let hmin = 1e9; for (const i of OVAL) hmin = Math.min(hmin, pts[i][2]);
+    const b = sunFaceBox(f), HF = new Float32Array(n), MF = new Float32Array(n);
+    for (const [ia, ib, ic] of tris) {
+      const A = pts[ia], B = pts[ib], C = pts[ic];
+      const x0 = Math.max(0, Math.floor(Math.min(A[0], B[0], C[0]))), x1 = Math.min(lw - 1, Math.ceil(Math.max(A[0], B[0], C[0])));
+      const y0 = Math.max(0, Math.floor(Math.min(A[1], B[1], C[1]))), y1 = Math.min(lh - 1, Math.ceil(Math.max(A[1], B[1], C[1])));
+      const den = (B[1] - C[1]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[1] - C[1]); if (Math.abs(den) < 1e-9) continue;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const w1 = ((B[1] - C[1]) * (x - C[0]) + (C[0] - B[0]) * (y - C[1])) / den, w2 = ((C[1] - A[1]) * (x - C[0]) + (A[0] - C[0]) * (y - C[1])) / den, w3 = 1 - w1 - w2;
+        if (w1 < -0.01 || w2 < -0.01 || w3 < -0.01) continue;
+        const h = (w1 * A[2] + w2 * B[2] + w3 * C[2] - hmin) * 0.6, i = y * lw + x;
+        if (!MF[i] || h > HF[i]) { HF[i] = Math.max(0, h); MF[i] = 1; }
+      }
+    }
+    const dm = sunDistT(MF, lw, lh, 0.5), ramp = Math.max(2, b.w * sc * 0.16);   // hòa mềm mép lưới mặt vào thân
+    for (let i = 0; i < n; i++) { if (!MF[i]) continue; D[i] += sunSS(0, ramp, dm[i]) * HF[i]; }
+  }
+  let fw = 0; for (const f of faces) if (f) fw = Math.max(fw, sunFaceBox(f).w * sc);
+  sunBlur(D, lw, lh, Math.max(2, fw * 0.05)); sunBlur(D, lw, lh, Math.max(1.5, fw * 0.03));
+  sunDepth = { forR: S.R, lw, lh, D }; return D;
+}
+function buildFrontMap(p) {
+  const W0 = S.W, H0 = S.H, sc = Math.min(1, 900 / Math.max(W0, H0));
+  const lw = Math.max(8, Math.round(W0 * sc)), lh = Math.max(8, Math.round(H0 * sc)), n = lw * lh;
+  const { P } = sunMasks(lw, lh), D = sunDepthMap(lw, lh, sc, P), faces = (S.faceInfo || []).map(f => f.lm);
+  const L = new Float32Array(n), SH = new Float32Array(n), WA = new Float32Array(n), BL = new Float32Array(n), RM = new Float32Array(n);
+  const diag = Math.hypot(lw, lh);
+  let lx = p.fv[0], ly = p.fv[1]; const l2 = Math.hypot(lx, ly) || 1; lx /= l2; ly /= l2;
+  const lz = p.fdirName === 'top' ? 0.4 : (p.fdirName === 'c' ? 0.75 : 0.5), lxy = Math.sqrt(1 - lz * lz);
+  const Lv = [lx * lxy, ly * lxy, lz], Fv = (() => { const a = [-lx * 0.7, 0.1, 0.7], m = Math.hypot(...a); return a.map(v => v / m); })();
+  let pcx = lw / 2, pcy = lh / 2, psz = lw / 3;
+  if (P) { let sx = 0, sy = 0, sw = 0; for (let y = 0; y < lh; y += 2) for (let x = 0; x < lw; x += 2) { const v = P[y * lw + x]; if (v > 0.5) { sx += x * v; sy += y * v; sw += v; } } if (sw > 0) { pcx = sx / sw; pcy = sy / sw; psz = Math.sqrt(sw * 4 / Math.PI); } }
+  const fb = faces[0] ? sunFaceBox(faces[0]) : null;
+  const hx = fb ? fb.cx * sc : pcx, hy = fb ? fb.cy * sc : pcy - psz * 0.5, hw = fb ? fb.w * sc : psz * 0.4;
+  const w = diag * (0.05 + p.beamW / 100 * 0.45), sf = 0.1 + p.beamSoft / 100 * 0.9, castOff = hw * (0.4 + p.cast / 100 * 0.9);
+  const Pb = P ? sunBlur(P.slice(), lw, lh, Math.max(2, hw * 0.2)) : null;
+  for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) {
+    const i = y * lw + x, pm = P ? P[i] : 0;
+    const c = Math.abs((x - hx) * ly - (y - hy) * lx), B = 1 - sunSS(w * (1 - sf * 0.85), w * (1 + sf * 0.8), c);
+    const xm = Math.max(0, x - 2), xp = Math.min(lw - 1, x + 2), ym = Math.max(0, y - 2), yp = Math.min(lh - 1, y + 2);
+    const gx = (D[y * lw + xp] - D[y * lw + xm]) / (xp - xm || 1), gy = (D[yp * lw + x] - D[ym * lw + x]) / (yp - ym || 1);
+    const nl = Math.hypot(gx, gy, 1), nx = -gx / nl, ny = -gy / nl, nz = 1 / nl;
+    const lam = Math.max(0, nx * Lv[0] + ny * Lv[1] + nz * Lv[2]), fil = Math.max(0, nx * Fv[0] + ny * Fv[1] + nz * Fv[2]) * (p.fill / 100);
+    const shape = Math.min(1.8, Math.max(0.25, 1 + (lam - lz) * 2.2 * (p.face / 100)));
+    const lo = Math.max(0, lz - lam) / lz * (p.model / 100) * 0.6 * (1 - fil * 0.7) * (0.4 + 0.6 * B);
+    const outB = (1 - B) * (p.shadow / 100) * 0.8;
+    const cs = Pb ? sunSample(Pb, lw, lh, x + lx * castOff, y + ly * castOff) : 0;
+    const lbg = B * 0.55 * (0.4 + p.pool / 100 * 1.2) * (1 - cs * 0.85), shbg = outB + cs * (1 - pm) * (p.cast / 100) * 0.6;
+    L[i] = B * 0.55 * shape * pm + lbg * (1 - pm); SH[i] = (lo + outB) * pm + shbg * (1 - pm); WA[i] = B;
+  }
+  sunBlur(L, lw, lh, 2); sunBlur(SH, lw, lh, 2.5);
+  sunUpload(L, SH, WA, BL, RM, P, lw, lh);
 }
 function sunReady() {
   if (!S.R || !S.W || !GL.tSunA) return false;
-  const v = sunVals(), s = sunSrcNow();
-  const key = [S.W, S.H, s.src[0].toFixed(4), s.src[1].toFixed(4), s.back ? 1 : 0, SUN.seed, v.beamW, v.beamSoft, v.rim, v.face, v.rays, (S.faceInfo || []).length].join('|');
-  if (!(sunMap && sunMap.forR === S.R && sunMapKey === key)) { buildSunMap({ ...v, src: s.src, back: s.back, seed: SUN.seed }); sunMapKey = key; }
+  const v = sunVals(), nf = (S.faceInfo || []).length; let key;
+  if (SUN.mode === 'front') {
+    const fd = sunFrontNow();
+    key = ['F', S.W, S.H, fd.fv[0].toFixed(3), fd.fv[1].toFixed(3), fd.name, v.beamW, v.beamSoft, v.face, v.model, v.fill, v.pool, v.cast, v.shadow, nf].join('|');
+    if (!(sunMap && sunMap.forR === S.R && sunMapKey === key)) { buildFrontMap({ ...v, fv: fd.fv, fdirName: fd.name }); sunMapKey = key; }
+  } else {
+    const s = sunSrcNow();
+    key = ['S', S.W, S.H, s.src[0].toFixed(4), s.src[1].toFixed(4), s.back ? 1 : 0, SUN.seed, v.beamW, v.beamSoft, v.rim, v.face, v.rays, nf].join('|');
+    if (!(sunMap && sunMap.forR === S.R && sunMapKey === key)) { buildSunMap({ ...v, src: s.src, back: s.back, seed: SUN.seed }); sunMapKey = key; }
+  }
   return true;
 }
 function sunUniforms(u) {
@@ -5768,7 +5909,7 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 (() => {
   const KEY = 'hv.closed'; let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } };
-  const OPEN = ['Hướng nắng', 'Tinh chỉnh nắng', 'Cỡ ảnh & số lượng', 'Trang phục', 'Màu nền', 'Tùy chọn ảnh thẻ', 'Google AI (Ảnh thẻ)', 'Trên ảnh', 'Cài đặt sẵn', 'Da mặt', 'Bộ lọc', 'Ánh sáng'];
+  const OPEN = ['Kiểu ánh sáng', 'Hướng sáng', 'Tinh chỉnh ánh sáng', 'Tinh chỉnh nắng', 'Cỡ ảnh & số lượng', 'Trang phục', 'Màu nền', 'Tùy chọn ảnh thẻ', 'Google AI (Ảnh thẻ)', 'Trên ảnh', 'Cài đặt sẵn', 'Da mặt', 'Bộ lọc', 'Ánh sáng'];
   const keyOf = el => (el.closest('.pane') ? el.closest('.pane').dataset.pane : '') + '/' + el.textContent.trim();
   document.querySelectorAll('#panes .sec > h3').forEach(h => {
     const k = keyOf(h), sec = h.parentElement; if (sec.closest('.toolOpt') || sec.id === 'keyBox') return;
@@ -5841,27 +5982,39 @@ document.querySelectorAll('.row input[type=range]').forEach(inp => {
   });
 });
 // ----- Nắng AI: sự kiện -----
-function sunResetVals() { const back = sunSrcNow().back; for (const k of SUN_KEYS) $('#sun_' + k).value = SUN_DEF[k]; if (back) { $('#sun_glow').value = 50; $('#sun_rim').value = 80; } syncOutputs(); }
-document.querySelectorAll('#sunDir button').forEach(b => b.addEventListener('click', () => {
-  const v = b.dataset.v;
-  if (v === 'pick') { if (!S.GW) return; SUN.dir = 'pick'; sunPickMode(true); sunUI(); return; }
-  sunPickMode(false); SUN.dir = v; SUN.src = null; sunUI();
+function sunResetVals() {
+  if (SUN.mode === 'front') { for (const k of FSUN_KEYS) $('#fsun_' + k).value = FSUN_DEF[k]; }
+  else { const back = sunSrcNow().back; for (const k of SUN_KEYS) $('#sun_' + k).value = SUN_DEF[k]; if (back) { $('#sun_glow').value = 50; $('#sun_rim').value = 80; } }
+  syncOutputs();
+}
+function sunTurnOn() { sunResetVals(); SUN.seed = (Math.random() * 1e9) | 0; SUN.on = true; if (!S.R) ensureAI(); }
+document.querySelectorAll('#sunMode button').forEach(b => b.addEventListener('click', () => {
+  SUN.mode = b.dataset.v; sunPickMode(false); sunUI();
   if (SUN.on) { markEdited(); requestRender(); scheduleCommit(); }
 }));
-$('#sunAdd').addEventListener('click', () => {
-  if (!S.item) return;
-  sunResetVals(); SUN.seed = (Math.random() * 1e9) | 0; SUN.on = true; sunUI();
-  if (!S.R) ensureAI();
-  markEdited(); requestRender(); scheduleCommit();
+$('#sunDir').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v, front = SUN.mode === 'front';
+  if (v === 'pick') { if (!S.GW) return; if (front) SUN.fdir = 'pick'; else SUN.dir = 'pick'; sunPickMode(true); sunUI(); return; }
+  sunPickMode(false);
+  if (front) { SUN.fdir = v; SUN.fv = null; } else { SUN.dir = v; SUN.src = null; }
+  sunUI(); if (SUN.on) { markEdited(); requestRender(); scheduleCommit(); }
 });
+$('#sunAdd').addEventListener('click', () => { if (!S.item) return; sunTurnOn(); sunUI(); markEdited(); requestRender(); scheduleCommit(); });
 $('#en_sun').addEventListener('change', () => { SUN.on = $('#en_sun').checked; if (SUN.on && !S.R && S.item) ensureAI(); sunUI(); markEdited(); requestRender(); });
 $('#sunSeed').addEventListener('click', () => { SUN.seed = (Math.random() * 1e9) | 0; requestRender(); scheduleCommit(); });
 $('#sunReset').addEventListener('click', () => { sunResetVals(); markEdited(); requestRender(); scheduleCommit(); });
-$('#canvasWrap').addEventListener('pointerdown', e => {   // chế độ 📍: bấm vào ảnh để đặt nguồn nắng
+$('#fsunReset').addEventListener('click', () => { sunResetVals(); markEdited(); requestRender(); scheduleCommit(); });
+$('#canvasWrap').addEventListener('pointerdown', e => {   // chế độ 📍: bấm vào ảnh để đặt hướng sáng / nguồn nắng
   if (!sunPick || !S.GW || e.button !== 0) return;
   e.stopImmediatePropagation(); e.preventDefault();
-  const q = toImg(e); SUN.src = [q[0] / S.GW, q[1] / S.GH]; SUN.dir = 'pick'; sunPickMode(false);
-  if (!SUN.on) { sunResetVals(); SUN.seed = (Math.random() * 1e9) | 0; SUN.on = true; if (!S.R) ensureAI(); }
+  const q = toImg(e);
+  if (SUN.mode === 'front') {
+    const k = S.W ? S.GW / S.W : 1, f0 = (S.faceInfo || [])[0], c = f0 ? sunFaceBox(f0.lm) : null;
+    const cx = c ? c.cx * k : S.GW / 2, cy = c ? c.cy * k : S.GH / 3;
+    SUN.fv = [q[0] - cx, q[1] - cy]; SUN.fdir = 'pick';
+  } else { SUN.src = [q[0] / S.GW, q[1] / S.GH]; SUN.dir = 'pick'; }
+  sunPickMode(false);
+  if (!SUN.on) sunTurnOn();
   sunUI(); markEdited(); requestRender(); scheduleCommit();
 }, true);
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { if (t.dataset.tab !== 'sun') { if (sunPick) { sunPickMode(false); sunUI(); } } else sunUI(); }));
@@ -7396,7 +7549,7 @@ function dqMap(o) { if (!o || !o.q) return o; const { q, mn, mx } = o, k = (mx -
 async function aiCacheSave(it, ai) {
   if (!it.sid || !it.work) return;
   try {
-    const rec = { v: 2, W: it.work.W, H: it.work.H, at: Date.now() };
+    const rec = { v: 3, W: it.work.W, H: it.work.H, at: Date.now() };
     for (const k of AI_PLAIN) rec[k] = ai[k];
     for (const k of AI_MAPS) if (ai[k]) rec[k] = qMap(ai[k]);
     await sessTx('ai', 'readwrite', st => st.put(rec, it.sid));
@@ -7409,7 +7562,7 @@ async function aiCacheLoad(it) {
   if (!it.sid || !it.work) return null;
   try {
     const rec = await sessTx('ai', 'readonly', st => st.get(it.sid));
-    if (!rec || rec.v !== 2 || rec.W !== it.work.W || rec.H !== it.work.H) return null;
+    if (!rec || rec.v !== 3 || rec.W !== it.work.W || rec.H !== it.work.H) return null;
     const N = rec.W * rec.H, d = it.work.orig.data, R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N);
     for (let i = 0, j = 0; i < N; i++, j += 4) { R[i] = d[j] / 255; G[i] = d[j + 1] / 255; B[i] = d[j + 2] / 255; }
     const ai = { R, G, B };
