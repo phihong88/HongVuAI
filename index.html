@@ -182,6 +182,9 @@
   button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;width:100%}
   button.primary:hover{background:var(--accent2)}
+  .autoRow{display:flex;gap:8px;margin:2px 0 10px} .autoRow button{flex:1 1 0;width:auto;min-width:0;margin:0;padding-top:9px;padding-bottom:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  button.primary.awbBtn{background:linear-gradient(90deg,#e8913a,#d9b45a 35%,#7fa6d9 65%,#3f7fe0);border:0;color:#fff;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 2px 8px rgba(63,127,224,.25);padding-top:9px;padding-bottom:9px}
+  button.primary.awbBtn:hover{filter:brightness(1.08);background:linear-gradient(90deg,#e8913a,#d9b45a 35%,#7fa6d9 65%,#3f7fe0)}
   button.wide{width:100%;margin-top:6px}
   button:disabled{opacity:.45;cursor:not-allowed}
   .note{font-size:12px;color:var(--muted);line-height:1.45;margin-top:6px}
@@ -462,6 +465,7 @@ nav .tab[hidden],.sec[hidden]{display:none !important}
     <nav id="tabs">
       <button class="tab on" data-tab="retouch" title="Chỉnh sửa chân dung"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4.2"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6"/><path d="M18.5 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg><span>Chỉnh sửa chân dung</span></button>
       <button class="tab" data-tab="presets" title="Cài đặt sẵn"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.1 5.5.5-4.2 3.6 1.3 5.4L12 14.8 7.2 17.6l1.3-5.4L4.3 8.6l5.5-.5z"/></svg><span>Cài đặt sẵn</span></button>
+      <button class="tab" data-tab="filters" title="Bộ lọc màu"><svg viewBox="0 0 24 24"><circle cx="9" cy="9.5" r="5"/><circle cx="15" cy="9.5" r="5"/><circle cx="12" cy="14.5" r="5"/></svg><span>Bộ lọc màu</span></button>
       <button class="tab" data-tab="light" title="Điều chỉnh màu"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.6-1-2.6 0-.9.7-1.6 1.7-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg><span>Điều chỉnh màu</span></button>
       <button class="tab" data-tab="tools" hidden title="Công cụ thủ công"><svg viewBox="0 0 24 24"><path d="M18.4 3.6a2 2 0 0 1 2.8 2.8L10 17.6 6.4 14z"/><path d="M6.4 14c-2 0-3.4 1.6-3.4 3.4 0 1.4-.6 2.3-1 2.6 3.4.8 7.4-.2 8-2.4z"/></svg><span>Công cụ thủ công</span></button>
       <button class="tab deskOnly" data-tab="idphoto" hidden title="Ảnh thẻ"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.3"/><path d="M5.6 16.5c.6-1.8 1.9-2.7 3.4-2.7s2.8.9 3.4 2.7"/><path d="M14.5 10h4M14.5 13.5h3"/></svg><span>Ảnh thẻ</span></button>
@@ -716,23 +720,12 @@ nav .tab[hidden],.sec[hidden]{display:none !important}
         <div class="paneHead"><b>Điều chỉnh màu</b>
           <label class="switch" title="Bật / tắt"><input type="checkbox" id="en_light" checked><i></i></label>
           <button class="ib" data-reset="light" title="Đặt lại">↺</button></div>
-        <div class="sec grp" data-pane="filter">
-        <h3>Bộ lọc</h3>
-        <div class="paneHead sub"><b>Bật bộ lọc</b>
-          <label class="switch" title="Bật / tắt"><input type="checkbox" id="en_filter" checked><i></i></label>
-          <button class="ib" data-reset="filter" title="Bỏ bộ lọc">↺</button></div>
-        <label class="chk"><input type="checkbox" id="protectSkin" checked> Giữ tone da tự nhiên</label>
-        <label class="chk"><input type="checkbox" id="keepWhite" checked> Giữ màu trắng trong</label>
-        <div id="filters"></div>
-        <div id="amtHolder" hidden>
-          <div class="row amtRow" id="amtRow"><span>Độ áp màu</span><input type="range" id="filterAmt" min="0" max="100" value="100"><output></output></div>
+        <div class="autoRow">
+          <button class="primary" id="autoBtn" disabled title="Tự đo và cân sáng theo da mặt / chủ thể: phơi sáng, vùng sáng, vùng tối, điểm trắng / đen">✨ Tự động sáng</button>
+          <button class="primary awbBtn" id="autoWB" title="Tự cân lại màu cho vùng trắng / xám trở về trung tính, hết ám màu">⚖ Cân bằng trắng</button>
         </div>
-        <button class="wide" id="cubeBtn">Nhập màu (.cube, .xmp)</button>
-        <div id="shareBox" class="shareBox" hidden><div id="shareTxt"></div><button class="wide" id="shareBtn"></button></div>
-      </div>
         <div class="sec">
           <h3>Ánh sáng</h3>
-          <button class="primary" id="autoBtn" disabled>✨ Tự động ánh sáng</button>
           <div class="row"><span>Phơi sáng</span><input type="range" id="exposure" min="-100" max="100" value="0"><output></output></div>
           <div class="row"><span>Tương phản</span><input type="range" id="contrast" min="-100" max="100" value="0"><output></output></div>
           <div class="row"><span>Vùng sáng</span><input type="range" id="highlights" min="-100" max="100" value="0"><output></output></div>
@@ -744,7 +737,6 @@ nav .tab[hidden],.sec[hidden]{display:none !important}
         </div>
         <div class="sec">
           <h3>Màu sắc</h3>
-          <button class="wide" id="autoWB" title="Tự cân lại màu cho vùng trắng / xám trở về trung tính, hết ám màu">⚖ Cân bằng trắng tự động</button>
           <div class="row"><span>Nhiệt độ</span><input type="range" id="temp" min="-100" max="100" value="0"><output></output></div>
           <div class="row"><span>Sắc độ</span><input type="range" id="tint" min="-100" max="100" value="0"><output></output></div>
           <div class="row"><span>Sống động</span><input type="range" id="vibrance" min="-100" max="100" value="0"><output></output></div>
@@ -804,6 +796,20 @@ nav .tab[hidden],.sec[hidden]{display:none !important}
       </div>
 
       
+      <div class="pane" data-pane="filters">
+        <div class="paneHead"><b>Bộ lọc màu</b>
+          <label class="switch" title="Bật / tắt"><input type="checkbox" id="en_filter" checked><i></i></label>
+          <button class="ib" data-reset="filter" title="Bỏ bộ lọc">↺</button></div>
+        <label class="chk"><input type="checkbox" id="protectSkin" checked> Giữ tone da tự nhiên</label>
+        <label class="chk"><input type="checkbox" id="keepWhite" checked> Giữ màu trắng trong</label>
+        <label class="chk" title="Bộ lọc chỉ đổi màu, không làm ảnh sáng hơn / tối hơn (độ sáng do phần Ánh sáng quyết định)"><input type="checkbox" id="keepLum" checked> Chỉ áp màu, giữ độ sáng</label>
+        <div id="filters"></div>
+        <div id="amtHolder" hidden>
+          <div class="row amtRow" id="amtRow"><span>Độ áp màu</span><input type="range" id="filterAmt" min="0" max="100" value="100"><output></output></div>
+        </div>
+        <button class="wide" id="cubeBtn">Nhập màu (.cube, .xmp)</button>
+        <div id="shareBox" class="shareBox" hidden><div id="shareTxt"></div><button class="wide" id="shareBtn"></button></div>
+      </div>
       <div class="pane" data-pane="tools">
         <div class="paneHead"><b>Công cụ thủ công</b></div>
         <div class="toolGrid" style="display:none">
@@ -963,7 +969,7 @@ nav .tab[hidden],.sec[hidden]{display:none !important}
         <div class="about">
           <img class="aboutLogo" alt="" src="data:image/png;base64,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">
           <div class="aboutName">HONGVU <span>AI</span></div>
-          <div class="aboutVer" id="aboutVer">Phiên bản 2.5.5 · 2026</div>
+          <div class="aboutVer" id="aboutVer">Phiên bản 2.6.5 · 2026</div>
           <dl>
             <dt>Tác giả</dt><dd>Phi Hồng</dd>
             <dt>SĐT / Zalo</dt><dd>0971318088</dd>
@@ -1041,6 +1047,7 @@ if (WORKER) { window.requestAnimationFrame = cb => setTimeout(() => cb(performan
   const d = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
   const short = t => {
     t = String(t || '').trim();
+    if (/^Xử lý da xong/.test(t)) return t;   // giữ dòng báo thời gian xử lý da
     return /…$|\.\.\.$|^Đang|^AI đang|đang /i.test(t) ? 'Đang xử lý' : '';   // chỉ báo đang xử lý; xong thì để trống
   };
   Object.defineProperty(el, 'textContent', { get() { return d.get.call(this); }, set(v) { d.set.call(this, short(v)); }, configurable: true });
@@ -1193,6 +1200,7 @@ function hairProtect() {
     const fw = S.mainFw || Math.max(W, H) * 0.3, L = new Float32Array(N), M = new Float32Array(N);
     for (let i = 0; i < N; i++) { L[i] = 0.299 * R[i] + 0.587 * G[i] + 0.114 * B[i]; M[i] = skin[i] > 0.3 ? 1 : 0; }
     const mean = maskedBlur(L, M, W, H, Math.max(2, Math.round(fw * 0.02))), h = new Float32Array(N);
+    const meanS = maskedBlur(L, M, W, H, Math.max(1, Math.round(fw * 0.006)));   // nền sát bên: sợi tóc nổi rõ, vùng bóng tối (dưới môi, dưới má) thì mềm, không nổi
     for (let i = 0; i < N; i++) { if (skin[i] < 0.05) continue; const dk = (mean[i] - L[i]) / Math.max(0.04, mean[i]); if (dk > 0.1) h[i] = Math.min(1, (dk - 0.1) / 0.16); }
     // chỉ giữ vệt dài (sợi tóc); chấm nhỏ (mụn, lỗ chân lông) vẫn được làm mịn bình thường
     const lab = new Uint8Array(N), st = [], minL = Math.max(4, fw * 0.045);
@@ -1202,8 +1210,11 @@ function hairProtect() {
       while (st.length) { const i = st.pop(), x = i % W, y = (i / W) | 0; pts.push(i); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const j = yy * W + xx; if (!lab[j] && h[j] >= 0.2) { lab[j] = 1; st.push(j); } } }
       const ext = Math.max(x1 - x0, y1 - y0), area = (x1 - x0 + 1) * (y1 - y0 + 1);
-      // dài và mảnh (ít điểm so với khung bao) → sợi tóc; mảng tối lớn, tròn → không phải
-      if (!(ext >= minL && pts.length < area * 0.5)) for (const i of pts) h[i] = 0;
+      // dài và mảnh (ít điểm so với khung bao), bề ngang hẹp, nét rõ → sợi tóc; mảng tối lớn, tròn, hay dải bóng mềm (dưới môi, dưới má) → không phải
+      let sharp = 0; for (const i of pts) sharp += (meanS[i] - L[i]) / Math.max(0.04, meanS[i]); sharp /= pts.length;
+      const width = pts.length / Math.max(1, ext); let skm = 0; for (const i of pts) skm += skin[i]; skm /= pts.length;
+      const strand = width <= Math.max(2.5, fw * 0.007) && sharp >= 0.035, edge = skm < 0.55 && sharp >= 0.02;   // sợi tóc lẻ · mép tóc giáp da
+      if (!(ext >= minL && pts.length < area * 0.5 && (strand || edge))) for (const i of pts) h[i] = 0;
     }
     for (let i = 0; i < N; i++) if (h[i] > 0 && h[i] < 0.2 && !lab[i]) h[i] = 0;
     const hb = Float32Array.from(h); boxBlur1(hb, hb, W, H, 1);
@@ -1835,6 +1846,14 @@ function bakeLut(p) {
           if (w > 0) { lr += (r * k - lr) * w; lg += (g * k - lg) * w; lb += (b * k - lb) * w; }
         }
       }
+      if (p.keepLum) {
+        // Chỉ lấy màu của bộ lọc: đưa độ sáng về đúng độ sáng trước khi áp (không làm sáng / tối thêm)
+        const L0 = 0.299 * r + 0.587 * g + 0.114 * b, L1 = 0.299 * lr + 0.587 * lg + 0.114 * lb;
+        if (L1 > 1e-3) { const k = L0 / L1; lr *= k; lg *= k; lb *= k; } else { lr = lg = lb = L0; }
+        const mx = Math.max(lr, lg, lb), mn = Math.min(lr, lg, lb);
+        let t = 1; if (mx > 1 && mx - L0 > 1e-4) t = Math.min(t, (1 - L0) / (mx - L0)); if (mn < 0 && L0 - mn > 1e-4) t = Math.min(t, L0 / (L0 - mn));
+        if (t < 1) { t = Math.max(0, t); lr = L0 + (lr - L0) * t; lg = L0 + (lg - L0) * t; lb = L0 + (lb - L0) * t; }
+      }
       r += (lr - r) * fa; g += (lg - g) * fa; b += (lb - b) * fa;
     }
     data[i++] = clamp01(r); data[i++] = clamp01(g); data[i++] = clamp01(b); data[i++] = 1;
@@ -2013,7 +2032,7 @@ const thumbCache = new Map();
 let thumbSrc = null, thumbJob = 0;
 function neutralParams() {
   const o = {}; for (const k of SLIDERS) o[k] = (DEFAULTS[k] || 0) / 100;
-  o.filterAmt = 1; o.protectSkin = $('#protectSkin').checked; o.keepWhite = $('#keepWhite').checked;
+  o.filterAmt = 1; o.protectSkin = $('#protectSkin').checked; o.keepWhite = $('#keepWhite').checked; o.keepLum = $('#keepLum').checked;
   return o;
 }
 function makeThumbSrc() {
@@ -2030,7 +2049,7 @@ async function renderThumbs(box) {
   const tiles = [...box.querySelectorAll('canvas[data-f]')];
   for (let i = 0; i < tiles.length; i++) {
     if (my !== thumbJob) return;
-    const cv = tiles[i], key = cv.dataset.f, ck = (S.item ? items.indexOf(S.item) : 0) + '|' + key + '|' + $('#protectSkin').checked + $('#keepWhite').checked;
+    const cv = tiles[i], key = cv.dataset.f, ck = (S.item ? items.indexOf(S.item) : 0) + '|' + key + '|' + $('#protectSkin').checked + $('#keepWhite').checked + $('#keepLum').checked;
     let img = thumbCache.get(ck);
     if (!img) {
       const p = neutralParams(); p.filterKey = key;
@@ -2128,7 +2147,77 @@ Object.assign(FILTERS, {
   dycamsua: { group: 'Douyin hot', name: 'Cam sữa ngọt', exp: 0.15, temp: 0.14, tint: 0.06, con: -0.05, curve: [[0, 0.06], [0.5, 0.55], [1, 0.97]],
     hsl: { orange: [-3, 0, 0.12], yellow: [-10, -0.25, 0.08], green: [-15, -0.4, 0.05], blue: [0, -0.3, 0.05] }, sat: -0.05, split: { sh: [30, 0.08], hi: [35, 0.1] } }
 });
-const GROUP_ORDER = ['Douyin hot', 'Thanh xuân & Trong trẻo', 'Kỷ yếu', 'Hàn Quốc', 'Nhật Bản', 'Kiểu Leica', 'Film', 'Cưới', 'Điện ảnh', 'Trung Quốc', 'Đen trắng'];
+// 3 nhóm màu mới (2026): công thức tự pha, tên riêng — chỉ đổi màu; độ sáng giữ nguyên khi bật "Chỉ áp màu, giữ độ sáng"
+const G_FA = 'Film Analog 2026', G_JP = 'Nhật Bản trong veo', G_VS = 'Phong cách VSCO';
+Object.assign(FILTERS, {
+  fa_daam: { group: G_FA, name: 'Da Ấm 400', temp: 0.16, curve: [[0, 0.04], [0.5, 0.51], [1, 0.97]], r: [[0, 0.04], [0.5, 0.54], [1, 1]], b: [[0, 0.1], [0.5, 0.46], [1, 0.86]], hsl: {orange: [-2.8, -0.065, 0.04], red: [4.2, -0.104, 0], green: [-16.8, -0.39, 0], yellow: [-11.2, -0.26, 0], blue: [-8.4, -0.195, 0]}, sat: -0.05, split: {sh: [190, 0.16], hi: [38, 0.16]} },
+  fa_nangvang: { group: G_FA, name: 'Nắng Vàng', temp: 0.3, tint: 0.06, con: 0.06, b: [[0, 0.06], [0.5, 0.42], [1, 0.8]], hsl: {yellow: [-8.4, 0.13, 0], orange: [-2.8, 0.065, 0.03], green: [-25.2, -0.26, 0], blue: [0, -0.13, 0]}, split: {sh: [25, 0.12], hi: [45, 0.2]} },
+  fa_xanhreu: { group: G_FA, name: 'Xanh Rêu', tint: -0.12, g: [[0, 0.06], [0.5, 0.54], [1, 0.98]], b: [[0, 0.12], [0.5, 0.5], [1, 0.9]], hsl: {green: [25.2, -0.13, 0], yellow: [16.8, -0.195, 0], red: [5.6, -0.065, 0], orange: [-2.8, -0.078, 0], blue: [-11.2, -0.13, 0]}, split: {sh: [160, 0.24], hi: [50, 0.1]} },
+  fa_tungsten: { group: G_FA, name: 'Đêm Tungsten', temp: -0.5, tint: 0.08, con: 0.1, r: [[0, 0.06], [0.5, 0.46], [1, 1]], hsl: {orange: [0, -0.065, 0], red: [-5.6, 0.104, 0], blue: [-8.4, 0.065, 0], green: [42, -0.39, 0]}, split: {sh: [195, 0.28], hi: [25, 0.24]} },
+  fa_pastel: { group: G_FA, name: 'Sương Pastel', temp: -0.08, tint: -0.08, curve: [[0, 0.07], [0.5, 0.53], [1, 0.95]], g: [[0, 0.04], [1, 0.98]], hsl: {green: [30.8, -0.455, 0], yellow: [14, -0.39, 0], blue: [-16.8, -0.39, 0], orange: [-2.8, -0.13, 0], red: [0, -0.156, 0]}, sat: -0.12, split: {sh: [170, 0.2], hi: [30, 0.1]} },
+  fa_kemsua: { group: G_FA, name: 'Kem Sữa', temp: 0.24, tint: 0.04, curve: [[0, 0.08], [0.3, 0.33], [0.7, 0.72], [1, 0.94]], b: [[0, 0.12], [1, 0.8]], hsl: {green: [-21, -0.585, 0], blue: [-11.2, -0.52, 0], yellow: [-11.2, -0.325, 0], orange: [0, -0.13, 0]}, sat: -0.12, split: {sh: [35, 0.2], hi: [42, 0.2]} },
+  fa_hoainiem: { group: G_FA, name: 'Hoài Niệm 90', temp: 0.2, tint: 0.2, curve: [[0, 0.07], [0.5, 0.52], [1, 0.94]], r: [[0, 0.08], [1, 0.96]], g: [[0, 0.04], [1, 0.92]], hsl: {green: [-14, -0.325, 0], blue: [-14, -0.26, 0], red: [0, 0.065, 0]}, sat: -0.08, split: {sh: [330, 0.16], hi: [50, 0.24]} },
+  fa_rucro: { group: G_FA, name: 'Rực Rỡ 100', con: 0.12, temp: 0.08, hsl: {red: [0, 0.078, 0], orange: [-2.8, -0.026, 0], blue: [-8.4, 0.26, 0], aqua: [-7, 0.195, 0], green: [-11.2, 0.104, 0], yellow: [-5.6, 0.13, 0]}, vib: 0.08, split: {sh: [215, 0.1], hi: [40, 0.1]} },
+  fa_lanhbac: { group: G_FA, name: 'Lạnh Bạc', temp: -0.24, tint: -0.04, con: 0.06, hsl: {orange: [0, -0.195, 0], red: [0, -0.26, 0], yellow: [14, -0.52, 0], green: [21, -0.65, 0], blue: [-7, -0.39, 0]}, sat: -0.25, split: {sh: [200, 0.2], hi: [200, 0.08]} },
+  fa_hoanghon: { group: G_FA, name: 'Hoàng Hôn', temp: 0.24, con: 0.08, hsl: {orange: [-4.2, 0.065, 0], yellow: [-14, 0.065, 0], green: [35, -0.455, 0], blue: [-16.8, 0.065, 0], aqua: [-14, 0.065, 0]}, split: {sh: [185, 0.32], hi: [32, 0.32], bal: 0.1} },
+  jp_sommai: { group: G_JP, name: 'Sớm Mai', temp: -0.2, tint: 0.04, curve: [[0, 0.08], [0.3, 0.36], [0.7, 0.76], [1, 0.98]], hsl: {green: [39.2, -0.455, 0], yellow: [28, -0.39, 0], blue: [-14, -0.26, 0], aqua: [-7, -0.13, 0], orange: [-4.2, -0.156, 0], red: [0, -0.13, 0]}, sat: -0.12, split: {sh: [195, 0.28], hi: [200, 0.08]} },
+  jp_anhdao: { group: G_JP, name: 'Hoa Anh Đào', temp: -0.08, tint: 0.24, hsl: {red: [-8.4, -0.065, 0], magenta: [-14, 0.104, 0], orange: [-5.6, -0.156, 0], green: [35, -0.52, 0], yellow: [21, -0.455, 0], blue: [-11.2, -0.195, 0]}, sat: -0.1, split: {sh: [220, 0.16], hi: [340, 0.16]} },
+  jp_muaha: { group: G_JP, name: 'Mùa Hạ', temp: -0.12, hsl: {green: [42, -0.195, 0], yellow: [25.2, -0.26, 0], aqua: [-11.2, 0.13, 0], blue: [-16.8, 0.065, 0], orange: [-2.8, -0.104, 0]}, sat: -0.05, split: {sh: [185, 0.24], hi: [50, 0.1]} },
+  jp_bienxanh: { group: G_JP, name: 'Biển Xanh', temp: -0.24, tint: -0.08, hsl: {blue: [-21, 0.065, 0], aqua: [-14, 0.195, 0], green: [49, -0.26, 0], yellow: [28, -0.39, 0], orange: [-2.8, -0.13, 0]}, sat: -0.08, split: {sh: [180, 0.32], hi: [190, 0.1]} },
+  jp_traxanh: { group: G_JP, name: 'Trà Xanh', temp: 0.04, tint: -0.16, hsl: {green: [-7, -0.325, 0], yellow: [-21, -0.26, 0], blue: [-21, -0.455, 0], orange: [0, -0.156, 0]}, sat: -0.12, split: {sh: [110, 0.16], hi: [60, 0.16]} },
+  jp_suagao: { group: G_JP, name: 'Sữa Gạo', temp: 0.08, tint: 0.06, curve: [[0, 0.1], [0.5, 0.55], [1, 0.96]], hsl: {green: [21, -0.65, 0], blue: [-7, -0.585, 0], yellow: [7, -0.585, 0], orange: [-2.8, -0.234, 0], red: [0, -0.26, 0]}, sat: -0.2, split: {sh: [40, 0.12], hi: [30, 0.08]} },
+  jp_phoco: { group: G_JP, name: 'Phố Cổ', temp: 0.12, hsl: {green: [28, -0.455, 0], yellow: [-7, -0.325, 0], red: [7, -0.13, 0], blue: [-14, -0.39, 0]}, sat: -0.15, split: {sh: [170, 0.18], hi: [40, 0.2]} },
+  jp_maytrang: { group: G_JP, name: 'Mây Trắng', temp: -0.32, tint: 0.06, hsl: {orange: [-5.6, -0.13, 0], green: [42, -0.585, 0], yellow: [28, -0.52, 0], blue: [-11.2, -0.13, 0]}, sat: -0.15, split: {sh: [215, 0.2], hi: [210, 0.12]} },
+  jp_nangtrong: { group: G_JP, name: 'Nắng Trong', temp: 0.1, tint: 0.04, hsl: {orange: [-2.8, -0.065, 0], yellow: [-5.6, -0.13, 0], green: [30.8, -0.39, 0], blue: [-11.2, -0.195, 0]}, sat: -0.08, split: {sh: [200, 0.2], hi: [45, 0.2]} },
+  jp_thunhat: { group: G_JP, name: 'Thu Nhạt', temp: 0.16, hsl: {orange: [-5.6, -0.13, 0], red: [8.4, -0.195, 0], yellow: [-14, -0.195, 0], green: [-28, -0.455, 0], blue: [-14, -0.39, 0]}, sat: -0.1, split: {sh: [205, 0.2], hi: [35, 0.2]} },
+  vs_nhatmong: { group: G_VS, name: 'Nhạt Mộng', temp: 0.08, curve: [[0, 0.08], [0.25, 0.28], [0.75, 0.76], [1, 0.95]], hsl: {green: [14, -0.39, 0], blue: [-7, -0.325, 0], orange: [0, -0.104, 0]}, sat: -0.15, split: {sh: [220, 0.12], hi: [40, 0.1]} },
+  vs_amcafe: { group: G_VS, name: 'Ấm Cafe', temp: 0.32, tint: 0.04, b: [[0, 0.08], [1, 0.84]], hsl: {green: [-35, -0.65, 0], blue: [-14, -0.715, 0], yellow: [-14, -0.26, 0], orange: [2.8, -0.104, 0]}, sat: -0.1, split: {sh: [30, 0.24], hi: [38, 0.16]} },
+  vs_xanhngoc: { group: G_VS, name: 'Xanh Ngọc', temp: -0.12, tint: -0.08, hsl: {green: [49, -0.13, 0], yellow: [35, -0.325, 0], aqua: [-14, 0.156, 0], blue: [-14, 0, 0], orange: [0, -0.065, 0]}, split: {sh: [175, 0.28], hi: [30, 0.12]} },
+  vs_hongdao: { group: G_VS, name: 'Hồng Đào', temp: 0.12, tint: 0.14, hsl: {red: [-5.6, -0.104, 0], orange: [-7, -0.065, 0], green: [21, -0.52, 0], yellow: [-7, -0.39, 0], blue: [-7, -0.325, 0], magenta: [-7, 0.065, 0]}, sat: -0.05, split: {sh: [340, 0.06], hi: [20, 0.16]} },
+  vs_matte: { group: G_VS, name: 'Matte Xám', temp: -0.1, curve: [[0, 0.07], [0.5, 0.5], [1, 0.94]], hsl: {orange: [0, -0.195, 0], red: [0, -0.325, 0], yellow: [0, -0.585, 0], green: [0, -0.715, 0], blue: [-7, -0.455, 0], aqua: [0, -0.52, 0]}, sat: -0.25, split: {sh: [205, 0.16], hi: [45, 0.08]} },
+  vs_nauvintage: { group: G_VS, name: 'Nâu Vintage', temp: 0.2, tint: 0.1, r: [[0, 0.1], [1, 0.96]], b: [[0, 0.06], [1, 0.84]], hsl: {green: [-28, -0.52, 0], blue: [-21, -0.52, 0], red: [4.2, 0.065, 0]}, sat: -0.1, split: {sh: [15, 0.2], hi: [40, 0.18]} },
+  vs_tronglanh: { group: G_VS, name: 'Trong Lạnh', temp: -0.24, tint: 0.04, con: 0.04, hsl: {blue: [-7, 0.104, 0], aqua: [-7, 0.065, 0], green: [28, -0.26, 0], orange: [-2.8, -0.078, 0], yellow: [14, -0.26, 0]}, split: {sh: [215, 0.14], hi: [205, 0.08]} },
+  vs_nangnhat: { group: G_VS, name: 'Vàng Nhạt', temp: 0.24, tint: -0.04, hsl: {yellow: [-5.6, -0.065, 0], green: [-16.8, -0.39, 0], blue: [-7, -0.39, 0], orange: [-2.8, -0.065, 0]}, sat: -0.08, split: {sh: [45, 0.16], hi: [52, 0.24]} },
+  vs_kembe: { group: G_VS, name: 'Kem Be', temp: 0.16, tint: 0.06, hsl: {green: [-14, -0.715, 0], blue: [-11.2, -0.65, 0], yellow: [-11.2, -0.39, 0], orange: [0, -0.13, 0], red: [0, -0.195, 0]}, sat: -0.15, split: {sh: [30, 0.12], hi: [35, 0.16]} },
+  vs_toigian: { group: G_VS, name: 'Tối Giản', temp: 0.04, tint: -0.06, con: 0.1, hsl: {green: [14, -0.65, 0], blue: [-14, -0.585, 0], yellow: [0, -0.455, 0], aqua: [0, -0.52, 0], orange: [0, -0.065, 0]}, sat: -0.12, split: {sh: [160, 0.2], hi: [40, 0.12]} },
+});
+// Kỷ yếu trong trẻo (18 màu tự pha): trắng sạch hơi lạnh, da trắng hồng không vàng, hồng lạnh, xanh rêu / lục bảo, cỏ non kiểu phim Nhật — chỉ đổi màu
+const G_KY = 'Kỷ yếu trong trẻo';
+Object.assign(FILTERS, {
+  ky_aodai: { group: G_KY, name: 'Áo dài trắng', temp: -0.3, tint: 0.1, curve: [[0, 0.03], [0.5, 0.53], [1, 1]], hsl: {orange: [-6, -0.18, 0.04], red: [-4, -0.05, 0], yellow: [18, -0.3, 0.05], green: [4, 0.05, 0.06], aqua: [0, -0.1, 0], blue: [0, -0.15, 0], magenta: [0, 0.1, 0]}, sat: -0.04, vib: 0.06, split: {hi: [225, 0.08], sh: [205, 0.1]} },
+  ky_honglanh: { group: G_KY, name: 'Hồng lạnh', temp: -0.36, tint: 0.16, hsl: {orange: [-10, -0.2, 0.05], red: [-8, -0.02, 0], yellow: [22, -0.35, 0.05], green: [14, -0.12, 0.06], aqua: [-4, -0.05, 0], blue: [6, -0.15, 0], magenta: [-6, 0.15, 0], purple: [8, 0.05, 0]}, sat: -0.04, split: {hi: [320, 0.07], sh: [225, 0.1]} },
+  ky_hongphan: { group: G_KY, name: 'Hồng phấn', temp: -0.24, tint: 0.14, hsl: {orange: [-10, -0.15, 0.04], red: [-8, 0, 0], yellow: [18, -0.3, 0.05], green: [4, 0.05, 0.06], aqua: [0, -0.1, 0], blue: [0, -0.15, 0], magenta: [-6, 0.15, 0]}, sat: -0.04, split: {hi: [300, 0.05], sh: [230, 0.05]} },
+  ky_hongsuong: { group: G_KY, name: 'Hồng sương', temp: -0.28, tint: 0.13, curve: [[0, 0.05], [0.5, 0.54], [1, 0.98]], hsl: {orange: [-10, -0.22, 0.05], red: [-4, -0.05, 0], yellow: [22, -0.42, 0.05], green: [16, -0.3, 0.06], aqua: [0, -0.1, 0], blue: [4, -0.3, 0], magenta: [0, 0.1, 0]}, sat: -0.14, split: {hi: [330, 0.06], sh: [230, 0.07]} },
+  ky_hongtim: { group: G_KY, name: 'Hồng tím lạnh', temp: -0.42, tint: 0.2, hsl: {orange: [-12, -0.18, 0.05], red: [-4, -0.05, 0], yellow: [18, -0.3, 0.05], green: [18, -0.15, 0.06], aqua: [0, -0.1, 0], blue: [0, -0.15, 0], magenta: [-10, 0.18, 0], purple: [-8, 0.12, 0]}, split: {hi: [290, 0.08], sh: [240, 0.07]} },
+  ky_santruong: { group: G_KY, name: 'Sân trường', temp: -0.24, tint: 0.06, hsl: {orange: [-6, -0.18, 0.04], red: [-4, -0.05, 0], yellow: [24, -0.2, 0.05], green: [8, 0.1, 0.06], aqua: [0, -0.1, 0], blue: [0, -0.15, 0], magenta: [0, 0.1, 0]}, vib: 0.1, split: {hi: [210, 0.06], sh: [190, 0.1]} },
+  ky_trongveo: { group: G_KY, name: 'Trong veo', temp: -0.2, tint: 0.06, hsl: {orange: [-4, -0.12, 0.03], yellow: [12, -0.2, 0.04], green: [2, 0, 0.04]}, split: {hi: [220, 0.04], sh: [210, 0.05]} },
+  ky_xanhmat: { group: G_KY, name: 'Xanh mát', temp: -0.36, tint: 0.04, hsl: {orange: [-6, -0.18, 0.04], red: [-4, -0.05, 0], yellow: [28, -0.3, 0.05], green: [20, -0.05, 0.06], aqua: [-6, 0.05, 0], blue: [0, -0.15, 0], magenta: [0, 0.1, 0]}, sat: -0.06, split: {hi: [200, 0.06], sh: [180, 0.12]} },
+  ky_trangsua: { group: G_KY, name: 'Trắng sữa', temp: -0.2, tint: 0.08, curve: [[0, 0.06], [0.5, 0.54], [1, 0.98]], hsl: {orange: [-6, -0.18, 0.04], red: [-4, -0.05, 0], yellow: [20, -0.4, 0.05], green: [10, -0.25, 0.06], aqua: [0, -0.1, 0], blue: [0, -0.3, 0], magenta: [0, 0.1, 0]}, sat: -0.15, split: {hi: [230, 0.05], sh: [210, 0.06]} },
+  ky_thanhxuan: { group: G_KY, name: 'Thanh xuân', temp: -0.24, tint: 0.1, con: 0.04, hsl: {orange: [-6, -0.18, 0.04], red: [-4, 0.08, 0], yellow: [18, -0.3, 0.05], green: [6, 0.15, 0.06], aqua: [0, -0.1, 0], blue: [0, -0.15, 0], magenta: [0, 0.18, 0]}, vib: 0.16, split: {hi: [220, 0.06], sh: [200, 0.08]} },
+  ky_ngoctrai: { group: G_KY, name: 'Ngọc trai', temp: -0.3, tint: 0.12, hsl: {orange: [-8, -0.22, 0.05], red: [-4, -0.05, 0], yellow: [18, -0.3, 0.05], green: [4, 0.05, 0.06], aqua: [0, -0.1, 0], blue: [0, -0.15, 0], magenta: [0, 0.1, 0]}, sat: -0.08, split: {hi: [235, 0.1], sh: [330, 0.03]} },
+  ky_xanhreu: { group: G_KY, name: 'Xanh rêu lạnh', temp: -0.3, tint: 0.12, con: 0.04, hsl: {orange: [-10, -0.2, 0.05], red: [-6, 0, 0], yellow: [35, -0.45, 0], green: [28, -0.3, -0.05], aqua: [-6, -0.15, 0], blue: [6, -0.2, 0], magenta: [-6, 0.1, 0]}, sat: -0.04, split: {hi: [260, 0.07], sh: [170, 0.1]} },
+  ky_lucbao: { group: G_KY, name: 'Lục bảo', temp: -0.22, tint: 0.08, con: 0.06, hsl: {orange: [-8, -0.15, 0.05], red: [-4, 0.12, 0], yellow: [40, -0.2, 0], green: [32, 0.1, -0.04], aqua: [-4, 0.1, 0], blue: [0, -0.1, 0], magenta: [0, 0.1, 0]}, vib: 0.06, split: {hi: [230, 0.05], sh: [165, 0.12]} },
+  ky_phuong: { group: G_KY, name: 'Phượng hồng', temp: -0.24, tint: 0.08, hsl: {orange: [-6, -0.18, 0.04], red: [-6, 0.2, 0], yellow: [18, -0.3, 0.05], green: [4, 0.05, 0.06], aqua: [0, -0.1, 0], blue: [0, -0.15, 0], magenta: [-4, 0.15, 0]}, vib: 0.1, split: {hi: [220, 0.06], sh: [200, 0.08]} },
+  ky_banglang: { group: G_KY, name: 'Bằng lăng', temp: -0.28, tint: 0.12, hsl: {orange: [-6, -0.18, 0.04], red: [-4, -0.05, 0], yellow: [18, -0.3, 0.05], green: [4, 0.05, 0.06], aqua: [0, -0.1, 0], blue: [10, -0.1, 0], magenta: [-4, 0.1, 0], purple: [-6, 0.15, 0]}, vib: 0.08, split: {hi: [260, 0.06], sh: [230, 0.06]} },
+  ky_conon: { group: G_KY, name: 'Cỏ non nắng', temp: -0.06, tint: 0.03, g: [[0, 0.03], [1, 1]], b: [[0, 0.05], [0.5, 0.5], [1, 0.97]], hsl: {yellow: [-4, -0.05, 0.06], green: [6, 0.05, 0.05], aqua: [-4, 0.1, 0], blue: [-4, -0.1, 0], orange: [-2, -0.08, 0.03]}, split: {sh: [172, 0.15], hi: [65, 0.05]} },
+  ky_doico: { group: G_KY, name: 'Đồi cỏ xanh', temp: -0.1, curve: [[0, 0.07], [0.5, 0.55], [1, 0.98]], hsl: {yellow: [-2, -0.15, 0.06], green: [4, -0.12, 0.06], blue: [-6, -0.25, 0.05], aqua: [-4, -0.15, 0], orange: [-2, -0.1, 0.03]}, sat: -0.1, split: {sh: [185, 0.14], hi: [210, 0.04]} },
+  ky_tuongngoc: { group: G_KY, name: 'Tường xanh ngọc', temp: -0.12, tint: 0.04, con: -0.04, hsl: {aqua: [6, 0.15, 0], blue: [-14, 0.05, 0], green: [20, -0.1, 0], yellow: [10, -0.25, 0], orange: [-3, -0.1, 0.03]}, split: {sh: [185, 0.18], hi: [250, 0.04]} },
+});
+// Mùa xuân (10 màu tự pha): hoa anh đào / hoa mận / hoa lê — hồng hoa trong, trời xanh, lá non — chỉ đổi màu
+const G_MX = 'Mùa xuân';
+Object.assign(FILTERS, {
+  mx_anhdaotroi: { group: G_MX, name: 'Anh đào trời xanh', temp: -0.18, tint: 0.08, hsl: {red: [-8, 0.1, 0], magenta: [-8, 0.2, 0], purple: [6, 0.1, 0], blue: [8, 0.15, 0], aqua: [10, 0.05, 0], orange: [-6, -0.12, 0.04], yellow: [10, -0.25, 0], green: [10, -0.1, 0]}, vib: 0.08, split: {hi: [330, 0.04], sh: [225, 0.08]} },
+  mx_honglanh: { group: G_MX, name: 'Hồng phấn xuân', temp: -0.32, tint: 0.16, hsl: {magenta: [-8, 0.2, 0], red: [-8, 0.05, 0], orange: [-10, -0.2, 0.05], yellow: [20, -0.35, 0], green: [14, -0.15, 0], blue: [6, -0.1, 0]}, split: {hi: [320, 0.07], sh: [225, 0.1]} },
+  mx_benho: { group: G_MX, name: 'Anh đào bên hồ', temp: -0.2, tint: 0.06, curve: [[0, 0.05], [0.5, 0.53], [1, 0.98]], hsl: {magenta: [-6, 0.1, 0], red: [-6, 0, 0], green: [-10, -0.35, 0], yellow: [-5, -0.35, 0], blue: [0, -0.2, 0], aqua: [0, -0.2, 0], orange: [-4, -0.15, 0.04]}, sat: -0.12, split: {hi: [320, 0.04], sh: [200, 0.08]} },
+  mx_xuantrong: { group: G_MX, name: 'Xuân trong veo', temp: -0.24, tint: 0.1, hsl: {magenta: [-6, 0.12, 0], red: [-6, 0.05, 0], orange: [-6, -0.15, 0.04], yellow: [16, -0.3, 0.04], green: [10, -0.05, 0.04], blue: [4, 0.05, 0]}, split: {hi: [300, 0.04], sh: [210, 0.08]} },
+  mx_hongdao: { group: G_MX, name: 'Hồng đào đậm', temp: -0.04, tint: 0.08, hsl: {red: [-6, 0.15, 0], magenta: [-10, 0.2, 0], orange: [-2, -0.05, 0.03], yellow: [-12, -0.2, 0], green: [-15, -0.25, 0]}, vib: 0.08, split: {hi: [340, 0.05], sh: [20, 0.05]} },
+  mx_hoale: { group: G_MX, name: 'Hoa lê trắng', temp: 0.04, tint: -0.02, hsl: {green: [-4, 0.12, 0.04], yellow: [-6, 0.08, 0.04], orange: [-2, -0.05, 0.03], blue: [0, -0.2, 0]}, split: {hi: [50, 0.06], sh: [160, 0.08]} },
+  mx_hoaman: { group: G_MX, name: 'Hoa mận chiều', temp: 0.08, tint: 0.04, curve: [[0, 0.06], [0.5, 0.53], [1, 0.97]], hsl: {orange: [-2, -0.05, 0.03], yellow: [-8, -0.2, 0], green: [-15, -0.4, 0], aqua: [8, 0, 0], blue: [-10, -0.1, 0], magenta: [-6, 0.05, 0]}, sat: -0.12, split: {hi: [40, 0.08], sh: [190, 0.12]} },
+  mx_canhhoa: { group: G_MX, name: 'Cánh hoa rơi', temp: 0.04, tint: 0.03, hsl: {green: [10, -0.4, 0], yellow: [-5, -0.35, 0], aqua: [8, 0.05, 0], blue: [-10, 0, 0], orange: [-2, -0.1, 0.03]}, sat: -0.18, split: {hi: [35, 0.06], sh: [195, 0.14]} },
+  mx_locnon: { group: G_MX, name: 'Lộc non', temp: -0.06, hsl: {green: [-10, 0.12, 0.05], yellow: [-4, 0.05, 0.05], magenta: [-6, 0.1, 0], orange: [-3, -0.08, 0.03]}, vib: 0.08, split: {hi: [70, 0.04], sh: [185, 0.08]} },
+  mx_daophai: { group: G_MX, name: 'Đào phai', temp: 0.04, tint: 0.08, curve: [[0, 0.08], [0.5, 0.53], [1, 0.95]], hsl: {magenta: [-6, 0.05, 0], green: [-12, -0.4, 0], blue: [-8, -0.35, 0], yellow: [-8, -0.3, 0]}, sat: -0.15, split: {hi: [345, 0.06], sh: [30, 0.05]} },
+});
+const GROUP_ORDER = ['Kỷ yếu trong trẻo', 'Mùa xuân', 'Film Analog 2026', 'Nhật Bản trong veo', 'Phong cách VSCO', 'Douyin hot', 'Thanh xuân & Trong trẻo', 'Kỷ yếu', 'Hàn Quốc', 'Nhật Bản', 'Kiểu Leica', 'Film', 'Cưới', 'Điện ảnh', 'Trung Quốc', 'Đen trắng'];
 // Vùng da (theo màu trước khi áp bộ màu) để giữ tone da
 function skinWeight(r, g, b) {
   const [h, s, l] = rgb2hsl(clamp01(r), clamp01(g), clamp01(b));
@@ -2493,7 +2582,7 @@ function renderFaceList() {
     row.appendChild(c); row.appendChild(col); box.appendChild(row);
   });
 }
-function infoText() { return `${S.GW}×${S.GH}px`; }
+function infoText() { return S.skinNote && S.skinNote.it === S.item ? S.skinNote.msg : `${S.GW}×${S.GH}px`; }
 let aiJob = null, openToken = 0;
 function ensureAI(itArg) {
   const it = itArg || S.item;
@@ -2579,6 +2668,7 @@ async function openItem(i) {
   if (typeof idRender === 'function' && !WORKER) { idRender(); if (idActive() && ID.auto && !it.idRes && !it.idErr && gem.key) idEnqueue([it]); }
   if (!it.params && !it.rawBased && isRaw(it.rawFile || it.file)) { it.rawBased = true; rawBaseDevelop(); }   // RAW: dựng màu & sáng chuẩn trước tiên
   const aiP = needsAI() ? ensureAI() : null;
+  if (DESK && !aiP && S.usedSkin && !WORKER) setTimeout(() => { if (S.item === it && !S.R) ensureAI().catch(() => {}); }, 400);   // đã dùng làm da trong phiên → phân tích sẵn ảnh mới, bấm là có ngay
   if (DESK && aiBlemKey() !== (S.aiBlemKey || '')) Promise.resolve(aiP).then(() => { if (S.item === it) syncAiBlem(); });
   if (it.autoPending) {
     if (S.item === it) { await applyRelativeLight(it); it.autoPending = false; }
@@ -3092,6 +3182,8 @@ function autoLightValues() {
   if (p01 > 0.08) v.blacks = -Math.round(Math.min(25, (p01 - 0.05) * 250));
   if (p995 < 0.88) v.whites = Math.round(Math.min(25, (0.93 - p995) * 120));
   const range = p97 - P(0.03);
+  v.haze = Math.round(Math.max(0, Math.min(18, (p01 - 0.045) * 160 + Math.max(0, 0.62 - range) * 45)));
+  if (v.haze < 4) v.haze = 0;
   if (range < 0.55) v.contrast = Math.round(Math.min(15, (0.6 - range) * 60));
   else if (range > 0.92) v.contrast = -Math.round(Math.min(10, (range - 0.9) * 80));
   // 3) Cân bằng trắng: theo vùng trung tính; không có thì theo màu da (nhẹ)
@@ -3107,14 +3199,14 @@ function autoLightValues() {
 // ----- Cân bằng trắng tự động: tìm các điểm gần trung tính (trừ da), lặp lọc dần các điểm lệch màu, tính bù Nhiệt độ / Sắc độ -----
 function estimateWB() {
   if (!S.orig) return null;
-  const d = S.orig.data, N = d.length >> 2, st = Math.max(1, Math.floor(N / 150000)), skin = S.R && S.skin && S.skin.length === N ? S.skin : null;
+  const d = S.orig.data, N = d.length >> 2, st = Math.max(1, Math.floor(N / 150000)), skin = S.R && S.skF && S.skF.length === N ? S.skF : null;   // chỉ bỏ DA MẶT (mặt nạ da toàn thân hay ăn cả váy kem / tường be → còn lại toàn vùng xanh xám → đẩy Nhiệt độ lên, da vàng)
   const P = [];
   for (let i = 0; i < N; i += st) {
     const r = d[i * 4] / 255, g = d[i * 4 + 1] / 255, b = d[i * 4 + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = 0.299 * r + 0.587 * g + 0.114 * b;
     if (l < 0.12 || mx > 0.985) continue;
-    if (skin && skin[i] > 0.25) continue;
+    if (skin && skin[i] > 0.3) continue;
     const sat = (mx - mn) / mx;
-    if (!skin && r > g && g > b && sat > 0.18 && sat < 0.6 && (r - g) > 0.04) continue;   // màu da (khi chưa có AI)
+    if (r > g && g > b && sat > 0.18 && sat < 0.6 && (r - g) > 0.04) continue;   // màu da / màu kem ấm: không phải vùng trung tính
     if (sat > 0.4) continue;
     P.push(r, g, b, l);
   }
@@ -3142,15 +3234,20 @@ function estimateWB() {
     for (let i = 0; i < N; i += st) if (S.skF[i] > 0.6) { fr += d[i * 4]; fg += d[i * 4 + 1]; fb += d[i * 4 + 2]; fn++; }
     if (fn > 200) {
       const r = fr / fn / 255, g = fg / fn / 255, b = fb / fn / 255, l = 0.299 * r + 0.587 * g + 0.114 * b;
-      const lo = (0.18 * l - (r - b)) / 0.14 * 100, hi = (0.36 * l - (r - b)) / 0.14 * 100;
-      T = Math.max(Math.min(lo, hi), Math.min(Math.max(lo, hi), T));
+      const dT = x => (x * l - (r - b)) / 0.14 * 100;   // Nhiệt độ để da đạt (r−b) = x·l
+      T = Math.max(dT(0.1), Math.min(dT(0.36), T));     // da không xám xanh, không vàng cam (như 2.5.6)
+      T = Math.min(T, Math.max(0, dT(0.25)));           // ƯU TIÊN DA TRẮNG HỒNG: chỉ làm ấm khi da đang xám / xanh, và chỉ tới mức hồng tự nhiên — không bao giờ làm da vàng thêm
       const gl = (g - (r + b) / 2) / l, tlo = (gl + 0.02) * l / 0.05 * 100, thi = (gl + 0.14) * l / 0.05 * 100;   // da không ngả xanh lá / tím
       Tn = Math.max(Math.min(tlo, thi), Math.min(Math.max(tlo, thi), Tn));
+      const pink = (gl + 0.1) * l / 0.05 * 100 * 0.5; if (pink > Tn) Tn = Math.min(pink, Tn + 8);   // da ngả vàng / xanh lá → hồng nhẹ
     }
   }
   return { temp: Math.max(-45, Math.min(20, T)), tint: Math.max(-25, Math.min(25, Tn)) };
 }
-$('#autoWB').addEventListener('click', () => {
+$('#autoWB').addEventListener('click', async () => {
+  if (!S.orig) return;
+  const btn = $('#autoWB'), txt = btn.textContent;
+  if (!S.R) { btn.disabled = true; btn.textContent = 'Đang đo màu da…'; try { await ensureAI(); } catch (e) { console.error(e); } btn.disabled = false; btn.textContent = txt; }
   const wb = estimateWB();
   if (!wb) { $('#info').textContent = 'Ảnh không có đủ vùng trắng / xám để cân bằng trắng tự động.'; return; }
   const old = [+$('#temp').value, +$('#tint').value];
@@ -3191,6 +3288,15 @@ const PS = {
     hoaco: { n: 'Hoa cỏ', v: { dehaze: 8, exposure: 6, contrast: 6, highlights: -20, shadows: 15, vibrance: 30, saturation: 8, clarity: -4, hsl_s_red: 10, hsl_s_magenta: 12, hsl_s_purple: 10 }, c: SOFT },
     phim: { n: 'Phim', v: { dehaze: 8, contrast: -6, highlights: -20, shadows: 10, blacks: 15, temp: 8, saturation: -15, vibrance: -5 }, c: FADE },
     dienanh2: { n: 'Điện ảnh', v: { contrast: 15, highlights: -30, blacks: -8, temp: -8, saturation: -12, clarity: 8, dehaze: 6 }, c: CINE },
+    // wbK: mức tự cân trắng (0 = giữ nguyên màu nắng có chủ đích), tW: mức màu phong cách, noHaze: không tự khử mờ (giữ sương)
+    hoanghon: { n: 'Hoàng hôn', wbK: 0, tW: 1, v: { exposure: -4, contrast: 14, highlights: -40, shadows: 18, whites: 4, blacks: -10, temp: 12, tint: 6, vibrance: 22, saturation: 4, dehaze: 12, clarity: 8, hsl_s_orange: 15, hsl_s_red: 8, hsl_h_orange: -10, hsl_s_yellow: 8, hsl_l_blue: -8, hsl_s_purple: 10 }, c: S_MD },
+    binhminh: { n: 'Bình minh', wbK: 0.35, tW: 1, v: { exposure: 4, contrast: 6, highlights: -35, shadows: 22, blacks: -4, temp: 4, tint: 8, vibrance: 18, saturation: -2, dehaze: 10, clarity: 4, hsl_s_orange: 6, hsl_s_magenta: 12, hsl_s_purple: 10, hsl_h_blue: -10, hsl_s_blue: 6 }, c: SOFT },
+    nhieumay: { n: 'Trời nhiều mây', v: { exposure: 2, contrast: 18, highlights: -45, shadows: 20, whites: 8, blacks: -14, temp: 4, vibrance: 22, saturation: 4, dehaze: 20, clarity: 18, hsl_l_blue: -10, hsl_s_blue: 10, hsl_s_green: 8 }, c: S_MD },
+    troixanh: { n: 'Trời xanh trong', v: { contrast: 12, highlights: -35, shadows: 15, whites: 6, blacks: -8, temp: -4, vibrance: 25, dehaze: 15, clarity: 10, hsl_s_blue: 18, hsl_l_blue: -10, hsl_h_blue: -10, hsl_s_aqua: 12, hsl_s_green: 10 }, c: S_LT },
+    bien: { n: 'Biển', v: { exposure: 4, contrast: 10, highlights: -35, shadows: 15, whites: 8, temp: -6, tint: -2, vibrance: 25, dehaze: 12, clarity: 8, hsl_s_aqua: 20, hsl_h_aqua: 15, hsl_s_blue: 15, hsl_l_aqua: 4 }, c: S_LT },
+    suongsom: { n: 'Sương sớm', wbK: 0.6, tW: 1, noHaze: true, v: { exposure: 6, contrast: -8, highlights: -20, shadows: 18, blacks: 10, temp: -6, tint: 2, vibrance: 6, saturation: -10, dehaze: -8, clarity: -6, glow: 15 }, c: FADE },
+    muathu: { n: 'Mùa thu', wbK: 0.5, tW: 1, v: { contrast: 10, highlights: -30, shadows: 15, temp: 10, tint: 3, vibrance: 15, dehaze: 8, clarity: 8, hsl_h_green: -60, hsl_s_green: -15, hsl_h_yellow: -30, hsl_s_yellow: 12, hsl_s_orange: 15, hsl_s_red: 8 }, c: S_LT },
+    demthanhpho: { n: 'Đêm thành phố', wbK: 0.5, tW: 1, v: { exposure: 2, contrast: 15, highlights: -40, shadows: 20, blacks: -12, temp: -12, tint: 4, vibrance: 15, saturation: -4, dehaze: 10, clarity: 10, hsl_h_orange: -20, hsl_s_orange: 8, hsl_s_blue: 12, hsl_h_aqua: 25 }, c: S_MD },
   }
 };
 const PS_KEYS = [...new Set(Object.values(PS).flatMap(g => Object.values(g).flatMap(p => Object.keys(p.v))))];
@@ -3214,8 +3320,17 @@ function applyPS(kind, key, amt, silent) {
   if (p.c) CURVES.rgb = p.c.map(([x, y]) => [x, +(x + (y - x) * amt).toFixed(4)]); else CURVES.rgb = [[0, 0], [1, 1]];
   drawCurve();
   for (const t of ['retouch', 'light']) { EN[t] = true; $('#en_' + t).checked = true; }
+  // Một chạm là chuẩn: sáng & cân bằng trắng đo theo chính ảnh này, phong cách của cài đặt sẵn chỉ cộng thêm nhẹ
+  const sty = {}; for (const k in p.v) sty[k] = p.v[k] * amt;
+  if (!silent && S.orig) colorLightStep(sty, p);
   syncOutputs(); dirtyLocal = true; dirtyLut = true; markEdited(); requestRender();
-  if ((kind === 'pt' || kind === 'bt') && needsAI()) ensureAI();
+  if ((kind === 'pt' || kind === 'bt') && needsAI()) {
+    const tok = psCur, it = S.item, had = !!S.R, sig = () => LIGHT_KEYS.map(k => $('#' + k).value).join(','), s0 = sig();
+    ensureAI().then(() => {   // có nhận diện da mặt rồi thì đo lại sáng theo da mặt (chuẩn hơn), nếu người dùng chưa kéo tay
+      if (silent || had || !S.R || psCur !== tok || S.item !== it || sig() !== s0) return;
+      colorLightStep(sty, p); syncOutputs(); dirtyLut = true; markEdited(); requestRender(); commitHist();
+    }).catch(() => {});
+  }
   if (!silent) { commitHist(); $('#info').textContent = 'Đã áp cài đặt sẵn "' + p.n + '" (' + Math.round(amt * 100) + '%)'; }
   renderPS();
 }
@@ -3239,25 +3354,36 @@ async function quickFaces() {
   } catch (e) { console.error(e); return 0; }
 }
 function sceneStats() {
-  const d = S.orig.data, N = d.length >> 2, st = Math.max(1, Math.floor(N / 120000)); let n = 0, green = 0, flower = 0, satS = 0, L = [];
+  const d = S.orig.data, N = d.length >> 2, st = Math.max(1, Math.floor(N / 120000)), W = S.orig.width || S.GW, top = Math.floor(N / W * 0.4) * W; let n = 0, green = 0, flower = 0, satS = 0, L = [], nt = 0, sunset = 0, blue = 0, gray = 0;
   for (let i = 0; i < N; i += st) {
     const r = d[i * 4] / 255, g = d[i * 4 + 1] / 255, b = d[i * 4 + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx > 0 ? (mx - mn) / mx : 0;
     let h = 0; if (mx > mn) { if (mx === r) h = ((g - b) / (mx - mn) + 6) % 6; else if (mx === g) h = (b - r) / (mx - mn) + 2; else h = (r - g) / (mx - mn) + 4; } h *= 60;
     if (sat > 0.22 && h > 65 && h < 165 && mx > 0.15) green++;
     if (sat > 0.45 && mx > 0.35 && (h < 20 || h > 290 || (h > 40 && h < 62))) flower++;
     satS += sat; L.push(0.299 * r + 0.587 * g + 0.114 * b); n++;
+    if (i < top) {   // 40% phía trên: bầu trời
+      nt++;
+      if (sat > 0.35 && mx > 0.45 && (h < 50 || h > 330)) sunset++;
+      else if (sat > 0.2 && mx > 0.35 && h > 185 && h < 245) blue++;
+      else if (sat < 0.12 && mx > 0.55) gray++;
+    }
   }
   L.sort((a, b) => a - b); const q = t => L[Math.min(L.length - 1, Math.floor(t * L.length))];
-  return { green: green / n, flower: flower / n, sat: satS / n, span: q(0.97) - q(0.03), mean: L.reduce((a, b) => a + b, 0) / n };
+  nt = nt || 1;
+  return { green: green / n, flower: flower / n, sat: satS / n, span: q(0.97) - q(0.03), mean: L.reduce((a, b) => a + b, 0) / n, sunset: sunset / nt, blueSky: blue / nt, graySky: gray / nt };
 }
 // BƯỚC 1 của mọi quy trình: màu & ánh sáng theo đo đạc ảnh (cân bằng trắng, phơi sáng, vùng sáng/tối, điểm trắng/đen)
 // style: giá trị phong cách (cài đặt sẵn) chỉ cộng thêm nhẹ, không lấn số đo
-function colorLightStep(style) {
+const LIGHT_KEYS = ['exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'temp', 'tint', 'dehaze'];
+function colorLightStep(style, opt) {
+  const o = opt || {}, wbK = o.wbK ?? 1, tW = o.tW ?? 0.4;   // wbK: mức cân trắng tự động (0 = giữ màu ánh sáng có chủ đích, vd hoàng hôn); tW: mức màu của phong cách
   const v = autoLightValues() || {}, wb = estimateWB(), st = style || {}, set = (k, x) => { const el = $('#' + k); if (el) el.value = Math.round(Math.max(+el.min, Math.min(+el.max, x))); };
   for (const k of ['exposure', 'highlights', 'shadows', 'whites', 'blacks']) set(k, (v[k] || 0) + (st[k] || 0) * 0.35);
   set('contrast', (v.contrast || 0) + (st.contrast || 0) * 0.6);
-  if (wb) { set('temp', wb.temp * 0.85 + (st.temp || 0) * 0.4); set('tint', wb.tint * 0.8 + (st.tint || 0) * 0.4); }
-  else { set('temp', (v.temp || 0) + (st.temp || 0) * 0.4); set('tint', (v.tint || 0) + (st.tint || 0) * 0.4); }
+  if (wb) { set('temp', wb.temp * 0.85 * wbK + (st.temp || 0) * tW); set('tint', wb.tint * 0.8 * wbK + (st.tint || 0) * tW); }   // cân trắng như bản 2.5.6
+  else { set('temp', (v.temp || 0) * wbK + (st.temp || 0) * tW); set('tint', (v.tint || 0) * wbK + (st.tint || 0) * tW); }
+  // Luôn ưu tiên ảnh trong: ảnh mờ đục (điểm đen bị nâng, thiếu tương phản) thì khử mờ thêm theo mức đo được
+  if (v.haze && !o.noHaze) set('dehaze', Math.max(+$('#dehaze').value, v.haze + (st.dehaze || 0) * 0.5));
   if (!EN.light) { EN.light = true; $('#en_light').checked = true; }
 }
 // Ảnh RAW mở lần đầu: dữ liệu RAW thô thường nhạt, phẳng → dựng màu & sáng chuẩn (như "hồ sơ máy ảnh"), thêm chút tương phản, độ rực, độ nét
@@ -3273,11 +3399,11 @@ async function autoAll() {
   const btn = $('#autoAllBtn'), txt = btn.textContent;
   btn.disabled = true; btn.textContent = 'Đang nhận diện bối cảnh…';
   const set = (k, v) => { $('#' + k).value = Math.round(v); };
-  const nf = await quickFaces(), sc = sceneStats();
+  const nf = await quickFaces(), sc = sceneStats(), cur = psCur ? psCur.split('/') : null;   // đã chọn cài đặt sẵn → Auto theo đúng mục đó
   if (!nf) {   // PHONG CẢNH: không quét da, không tách vùng
-    const key = sc.green > 0.28 ? 'rungnui' : sc.flower > 0.12 ? 'hoaco' : sc.sat < 0.16 ? 'duongpho' : sc.span < 0.55 ? 'manh' : 'doithuong';
+    const key = cur && cur[0] === 'ls' && PS.ls[cur[1]] ? cur[1] : sc.sunset > 0.2 ? 'hoanghon' : sc.mean < 0.22 ? 'demthanhpho' : sc.blueSky > 0.3 ? 'troixanh' : sc.graySky > 0.35 ? 'nhieumay' : sc.green > 0.28 ? 'rungnui' : sc.flower > 0.12 ? 'hoaco' : sc.sat < 0.16 ? 'duongpho' : sc.span < 0.55 ? 'manh' : 'doithuong';
     psKind = 'ls'; applyPS('ls', key, 0.85, true);
-    colorLightStep(PS.ls[key].v);   // màu & ánh sáng đo từ ảnh là chính, phong cách chỉ thêm nhẹ
+    colorLightStep(PS.ls[key].v, PS.ls[key]);   // màu & ánh sáng đo từ ảnh là chính, phong cách chỉ thêm nhẹ
     set('sharpen', 12);
     btn.disabled = false; btn.textContent = txt;
     syncOutputs(); dirtyLocal = true; dirtyLut = true; markEdited(); requestRender(); commitHist();
@@ -3288,10 +3414,11 @@ async function autoAll() {
   try { await ensureAI(); } catch (e) { console.error(e); }
   ensureEven();
   const nFaces = (S.faceInfo || []).length || nf;
-  const pKey = nFaces >= 3 ? 'kyyeu' : nFaces === 2 ? 'couple' : sc.mean > 0.6 ? 'trongtreo' : sc.mean < 0.33 ? 'dienanh' : 'tunhien';
-  psKind = 'pt'; applyPS('pt', pKey, 0.8, true);
+  const useCur = cur && (cur[0] === 'pt' || cur[0] === 'bt') && PS[cur[0]][cur[1]], pKind = useCur ? cur[0] : 'pt';
+  const pKey = useCur ? cur[1] : nFaces >= 3 ? 'kyyeu' : nFaces === 2 ? 'couple' : sc.mean > 0.6 ? 'trongtreo' : sc.mean < 0.33 ? 'dienanh' : 'tunhien';
+  psKind = pKind; applyPS(pKind, pKey, useCur ? +$('#psAmt').value / 100 : 0.8, true);
   btn.textContent = 'Đang chỉnh màu & ánh sáng…';
-  colorLightStep(PS.pt[pKey].v);   // bước 1: màu & ánh sáng chuẩn trước; sau đó mới tới da, mặt (bên dưới)
+  colorLightStep(PS[pKind][pKey].v, PS[pKind][pKey]);   // bước 1: màu & ánh sáng chuẩn trước; sau đó mới tới da, mặt (bên dưới)
   set('bgDim', S.R && S.person ? Math.max(+$('#bgDim').value, 15) : 0); set('bgPop', S.R && S.person ? Math.max(+$('#bgPop').value, 12) : 0); set('sharpen', 10);
   if (S.R && S.faceInfo.length) {
     // Đánh giá da mặt: độ loang lổ (khác biệt so với nền da) và sắc da
@@ -3330,7 +3457,7 @@ async function autoAll() {
   for (const t of ['retouch', 'light']) { EN[t] = true; $('#en_' + t).checked = true; }
   btn.disabled = false; btn.textContent = txt;
   syncOutputs(); dirtyLocal = true; dirtyLut = true; markEdited(); requestRender(); if (DESK) syncAiBlem(); commitHist();
-  $('#info').textContent = 'Auto: màu & ánh sáng chuẩn → da, mặt → phong cách "' + PS.pt[pKey].n + '" — có thể kéo lại từng thanh';
+  $('#info').textContent = 'Auto: màu & ánh sáng chuẩn → da, mặt → phong cách "' + PS[pKind][pKey].n + '" — có thể kéo lại từng thanh';
 }
 // Cộng phần chênh lệch ánh sáng giữa ảnh này và ảnh mẫu, giữ nguyên các chỉnh sửa khác
 async function applyRelativeLight(it) {
@@ -3351,7 +3478,8 @@ async function applyAutoLight() {
   btn.disabled = false; btn.textContent = txt;
   const v = autoLightValues(); if (!v) return;
   if (!EN.light) { EN.light = true; $('#en_light').checked = true; }
-  for (const k in v) if (k !== 'temp' && k !== 'tint') $('#' + k).value = v[k];   // chỉ chỉnh sáng; màu dùng nút Cân bằng trắng
+  for (const k in v) if (k !== 'temp' && k !== 'tint' && k !== 'haze') $('#' + k).value = v[k];
+  if (v.haze) $('#dehaze').value = Math.max(+$('#dehaze').value, v.haze);   // chỉ chỉnh sáng; màu dùng nút Cân bằng trắng
   syncOutputs(); dirtyLut = true; markEdited(); requestRender(); commitHist();
 }
 
@@ -3715,7 +3843,7 @@ function getSliderState() {
   o.filterKey = filterKey; o.lipIdx = lipIdx; o.skinIdx = skinIdx; o.blushIdx = mkIdx.blush; o.shadowIdx = mkIdx.shadow;
   const ma = mkAllNow(); for (const k of MK_KEYS) o[k] = ma[k]; o.lipIdx = ma.lipIdx; o.blushIdx = ma.blushIdx; o.shadowIdx = ma.shadowIdx;
   o.mkFaces = mkFacesNow();
-  o.protectSkin = $('#protectSkin').checked; o.keepWhite = $('#keepWhite').checked; o.blushAuto = $('#blushAuto').checked; o.aiBlemOn = $('#aiBlemOn').checked;
+  o.protectSkin = $('#protectSkin').checked; o.keepWhite = $('#keepWhite').checked; o.keepLum = $('#keepLum').checked; o.blushAuto = $('#blushAuto').checked; o.aiBlemOn = $('#aiBlemOn').checked;
   o.bgMode = bgMode; o.bgColor = bgColor; o.bgStudio = bgStudio.slice(); o.bgBlur = +$('#bgBlur').value; o.bgFeather = +$('#bgFeather').value;
   o.en = { ...EN }; o.curves = JSON.parse(JSON.stringify(CURVES));
   o.sun = sunState();
@@ -3725,7 +3853,7 @@ function setSliderState(o) {
   for (const k of SLIDERS) $('#' + k).value = o[k] ?? DEFAULTS[k];
   setFilter(FILTERS[o.filterKey] ? o.filterKey : 'none', true);
   setLip(o.lipIdx || 0, true); setSkinTone(o.skinIdx || 0, true); setMk('blush', o.blushIdx || 0, true); setMk('shadow', o.shadowIdx || 0, true);
-  $('#protectSkin').checked = o.protectSkin !== false; $('#keepWhite').checked = o.keepWhite !== false;
+  $('#protectSkin').checked = o.protectSkin !== false; $('#keepWhite').checked = o.keepWhite !== false; $('#keepLum').checked = o.keepLum !== false;
   if ($('#blushAuto').checked !== (o.blushAuto !== false)) { $('#blushAuto').checked = o.blushAuto !== false; applyBlushEdit(); }
   $('#aiBlemOn').checked = +$('#aiBlemSens').value > 0; showAiBlemOpts(); setTimeout(syncAiBlem, 0);
   bgMode = o.bgMode || 0; bgColor = o.bgColor || '#ffffff'; if (o.bgStudio) bgStudio = o.bgStudio.slice();
@@ -3762,7 +3890,7 @@ function readParams() {
   o.mkAll = cvMk(mkAllNow()); o.mkFace = {}; const mf = mkFacesNow(); for (const i in mf) o.mkFace[i] = cvMk(mf[i]);
   for (const k of MK_KEYS) o[k] = o.mkAll[k];
   o.lipColor = o.mkAll.lipColor; o.blushColor = o.mkAll.blushColor; o.shadowColor = o.mkAll.shadowColor;
-  o.protectSkin = $('#protectSkin').checked; o.keepWhite = $('#keepWhite').checked;
+  o.protectSkin = $('#protectSkin').checked; o.keepWhite = $('#keepWhite').checked; o.keepLum = $('#keepLum').checked;
   o.curves = EN.light && !crvIdentity() ? Object.fromEntries(CRV_CH.map(c => [c, makeCurve(CURVES[c])])) : null;
   return o;
 }
@@ -6017,6 +6145,7 @@ document.querySelectorAll('.row input[type=range]').forEach(inp => {
     markEdited(); requestRender();
   });
 });
+if (DESK && DESK.warmup && !WORKER) setTimeout(() => DESK.warmup().then(r => console.log('AI khởi động sẵn', r)).catch(() => {}), 2500);
 // ----- Cài đặt xuất ảnh -----
 { const q0 = localStorage.getItem('hv.expQ') || 'full';
   document.querySelectorAll('#expQ button').forEach(b => { b.classList.toggle('on', b.dataset.q === q0); b.addEventListener('click', () => { localStorage.setItem('hv.expQ', b.dataset.q); document.querySelectorAll('#expQ button').forEach(x => x.classList.toggle('on', x === b)); }); });
@@ -6200,6 +6329,7 @@ function setLip(idx, silent) {
 // Bộ màu
 function groupRank(g) {
   if (g === 'Màu của tôi') return -3;
+  { const i = ['Kỷ yếu trong trẻo', 'Mùa xuân', 'Film Analog 2026', 'Nhật Bản trong veo', 'Phong cách VSCO'].indexOf(g); if (i >= 0) return -2.98 + i * 0.1; }   // 3 nhóm màu mới lên đầu
   if (g.startsWith('B612 chọn')) return -2;
   if (g.startsWith('Black Pixel')) return -1;
   const i = GROUP_ORDER.indexOf(g); return i < 0 ? 999 : 100 + i;
@@ -6532,7 +6662,7 @@ document.querySelectorAll('#viewModes button').forEach(b => b.addEventListener('
 }));
 $('#autoBtn').addEventListener('click', applyAutoLight);
 $('#autoAllBtn').addEventListener('click', autoAll);
-['protectSkin', 'keepWhite'].forEach(id => $('#' + id).addEventListener('change', () => { dirtyLut = true; markEdited(); requestRender(); refreshOpenThumbs(); }));
+['protectSkin', 'keepWhite', 'keepLum'].forEach(id => $('#' + id).addEventListener('change', () => { dirtyLut = true; markEdited(); requestRender(); refreshOpenThumbs(); }));
 
 function updateSpotBtns() { $('#undoBtn').disabled = !S.spots.length; $('#clearBtn').disabled = !S.spots.length; }
 $('#healBtn').textContent = 'Bật cọ xóa mụn';
@@ -6631,6 +6761,14 @@ function faceRect(f) {
   const c = Math.min(S.GW, Math.round(cx + side / 2)), d = Math.min(S.GH, Math.round(cy + side / 2));
   return [a, b, c - a, d - b];
 }
+// báo thời gian xử lý da (và cảnh báo khi AI phải chạy bằng CPU vì card đồ họa không nhận)
+function skinTimeNote(dt) {
+  if (dt < 0.3) return;
+  const f1 = x => (x / 1000).toFixed(1).replace('.', ','), st = S.skinSt || {}, parts = [['nd', 'nhận diện'], ['mun', 'vùng mụn'], ['ph', 'phục hồi'], ['mm', 'làm mịn']].filter(([k]) => st[k] > 50).map(([k, n]) => n + ' ' + f1(st[k]));
+  const msg = 'Xử lý da xong trong ' + dt.toFixed(1).replace('.', ',') + ' giây' + (parts.length ? ' (' + parts.join(' · ') + ')' : '');
+  S.skinNote = { it: S.item, msg }; $('#info').textContent = msg;
+  if (DESK && DESK.info) DESK.info().then(r => { const st = r && r.status || {}, cpu = Object.keys(st).filter(k => st[k] === 'cpu'); if (cpu.length) { S.skinNote.msg = msg + ' — AI đang chạy bằng CPU (card đồ họa không nhận), nên chậm'; $('#info').textContent = S.skinNote.msg; } }).catch(() => {});
+}
 function mgReady(p) {
   const it = S.item, faces = S.R ? S.faceInfo || [] : [];
   if (!it) return false;
@@ -6641,6 +6779,7 @@ function mgReady(p) {
   if ((needF && (!it.abpn || faces.some((f, i) => !it.abpn[i]))) || (needB && !it.abpnB)) { if (!abpnJob) ensureAbpn(); return false; }
   const key = faces.map(f => p.grp[f.cat] ?? 1).join(',') + '|' + S.W + '|' + (needF ? p.abpn : 0) + '|' + (needB ? p.abpnB : 0) + '|' + (it.abpnB ? it.abpnB.length : -1) + '|' + p.abpn + '|' + p.abpnB + '|' + it.abpnSig;
   if (S.mgKey !== key) buildMg(p, key);
+  if (S.skinT0 && !aiBlemJob && !abpnJob) { const dt = (performance.now() - S.skinT0) / 1000; S.skinT0 = 0; skinTimeNote(dt); }
   return true;
 }
 // Bỏ phần AI làm tối/sáng cả mảng lớn (gây mặt đen, loang), chỉ giữ phần sửa chi tiết: mụn, vết thâm, da không đều
@@ -6658,6 +6797,8 @@ function abpnNeutral(mg) {
 function ensureAbpn() {
   if (!DESK || !S.item || !EN.retouch || abpnJob) return abpnJob;
   const wantF = +$('#abpn').value > 0, wantB = +$('#abpnB').value > 0; if (!wantF && !wantB) return null;
+  if (!S.skinT0) { S.skinT0 = performance.now(); S.skinSt = {}; }
+  S.usedSkin = true; const tMg = performance.now();
   abpnJob = (async () => {
     if (!S.R) await ensureAI();
     const it = S.item, faces = S.R ? S.faceInfo || [] : [], sig = abSig();
@@ -6712,7 +6853,8 @@ function ensureAbpn() {
       }
     }
     S.mgKey = null; $('#info').textContent = infoText(); requestRender();
-  })().catch(e => { console.error(e); busy(false); $('#info').textContent = 'AI làm đẹp da lỗi: ' + e.message; }).finally(() => { abpnJob = null; });
+  })().catch(e => { console.error(e); busy(false); $('#info').textContent = 'AI làm đẹp da lỗi: ' + e.message; }).finally(() => {
+    if (S.skinSt) S.skinSt.mm = (S.skinSt.mm || 0) + performance.now() - tMg; abpnJob = null; });
   return abpnJob;
 }
 function buildMg(p, key) {
@@ -7102,8 +7244,8 @@ function simFit(src, dst) {   // biến đổi tương tự (xoay + co giãn + d
 async function computeFaceRestore(it, srcCv) {
   if (it.cf || !DESK) return;
   const sig = abSig();
-  if (!S.spots.length) { const c = await aiExtraLoad(it, abKey('cf2')); if (c) { it.cf = c; it.cfSig = sig; return; } }
-  busy(true, 'Đang nhận diện khuôn mặt…'); await ensureAI(); ensureFeatEx();
+  if (!S.spots.length) { const c = await aiExtraLoad(it, abKey('cf3')); if (c) { it.cf = c; it.cfSig = sig; return; } }
+  busy(true, 'Đang nhận diện khuôn mặt…'); await ensureAI(); ensureFeatEx(); const tC = performance.now();
   const faces = S.R ? S.faceInfo || [] : [], out = [], kf = S.GW / S.W, src = srcCv || S.src;
   const ac = document.createElement('canvas'); ac.width = ac.height = 512; const ax = ac.getContext('2d', { willReadFrequently: true }); ax.imageSmoothingQuality = 'high';
   for (const [fi, f] of faces.entries()) {
@@ -7140,6 +7282,13 @@ async function computeFaceRestore(it, srcCv) {
     //    còn vân da, lỗ chân lông lấy lại từ ảnh gốc (tần số cao) và tăng nhẹ cho da rõ chi tiết
     const sc = 1 / Math.sqrt(s2), r = sc > 1.15 ? Math.max(1, Math.round(sc * 1.1)) : 0, boost = 1.3;
     const A = new Float32Array(N); for (let i = 0; i < N; i++) A[i] = cd[i * 4 + 3] / 255;
+    // vùng mụn dày (lớp tái tạo vùng mụn): không tăng vân da gốc ở đây, tránh trả lại vân sần của mụn
+    const AD = new Float32Array(N); let anyA = false;
+    if (acneOn() && it.acne) for (const L of it.acne) {
+      const [lx, ly, lw, lh] = L.rect, x0 = Math.max(bx, lx), y0 = Math.max(by, ly), x1 = Math.min(bx + bw, lx + lw), y1 = Math.min(by + bh, ly + lh);
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const v = L.img[((y - ly) * lw + (x - lx)) * 4 + 3] / 255; if (v > 0) { const j = (y - by) * bw + (x - bx); if (v > AD[j]) AD[j] = v; anyA = true; } }
+    }
+    if (anyA) { const rr = Math.max(2, Math.round(f.fw * kf * 0.03)); boxBlur1(AD, AD, bw, bh, rr); boxBlur1(AD, AD, bw, bh, rr); for (let i = 0; i < N; i++) AD[i] = Math.min(1, AD[i] * 2.5); }
     const Ab = Float32Array.from(A); if (r) { boxBlur1(Ab, Ab, bw, bh, r); boxBlur1(Ab, Ab, bw, bh, r); }
     for (let c = 0; c < 3; c++) {
       const C = new Float32Array(N), O = new Float32Array(N);
@@ -7150,9 +7299,10 @@ async function computeFaceRestore(it, srcCv) {
       for (let i = 0; i < N; i++) {
         if (A[i] <= 0.004) continue;
         const low = r ? C[i] / Math.max(1e-3, Ab[i]) : cd[i * 4 + c];
-        cd[i * 4 + c] = Math.max(0, Math.min(255, low + (O[i] - Ob[i]) * (r ? boost : 0.35)));
+        cd[i * 4 + c] = Math.max(0, Math.min(255, low + (O[i] - Ob[i]) * (r ? boost * (1 - 0.7 * AD[i]) : 0.35 * (1 - 0.7 * AD[i]))));
       }
     }
+    if (anyA) for (let i = 0; i < N; i++) if (AD[i] > 0) cd[i * 4 + 3] = Math.round(cd[i * 4 + 3] * (1 - 0.85 * AD[i]));   // vùng mụn dày: AI phục hồi mặt hay vẽ lại vân sần của sẹo mụn → để da đã tái tạo
     // 2) Không đụng ngũ quan: mắt + lông mi, mày, lỗ mũi, miệng + răng giữ nguyên ảnh gốc
     const Q = i => [f.lm[i][0] * kf - bx, f.lm[i][1] * kf - by], fwp = f.fw * kf, polys = [];
     const grow = (ids, sx, syUp, syDn) => { const pts = ids.map(Q), cx = pts.reduce((u, q) => u + q[0], 0) / pts.length, cy = pts.reduce((u, q) => u + q[1], 0) / pts.length;
@@ -7170,7 +7320,8 @@ async function computeFaceRestore(it, srcCv) {
     }
     out.push({ rect: [bx, by, bw, bh], img: cd });
   }
-  it.cf = out; it.cfSig = sig; if (!S.spots.length) aiExtraSave(it, abKey('cf2'), out);
+  if (S.skinSt) S.skinSt.ph = (S.skinSt.ph || 0) + performance.now() - tC;
+  it.cf = out; it.cfSig = sig; if (!S.spots.length) aiExtraSave(it, abKey('cf3'), out);
 }
 function faceRestoreAmt() { return Math.round(Math.max(0, Math.min(100, +$('#faceRestore').value))); }   // ngưỡng: áp tối đa 0,85
 function applyFaceRestoreLayer(ctx) {
@@ -7194,45 +7345,90 @@ function applyWrinkleLayer(ctx) {
     ctx.putImageData(im, x0, y0);
   }
 }
-// Vùng mụn lớn: AI dò nốt rồi VẼ LẠI da (mô hình dò + tái tạo của Alibaba, 2 lượt) ở độ phân giải gốc của mặt.
-// Chỉ giữ phần sửa trong da mặt (né mắt, mày, môi, lỗ mũi, tóc); lớp này nằm dưới cùng để làm mịn / phục hồi chi tiết tính tiếp trên da đã sạch.
+// Vùng mụn: AI dò nốt rồi VẼ LẠI da (mô hình dò + tái tạo của Alibaba) trên ảnh mặt thu nhỏ (cạnh dài ≤ 1024 → nhanh gấp nhiều lần),
+// rồi đưa phần sửa lên độ phân giải gốc; vùng mụn dày / vân sần sẹo mụn quanh đó được làm phẳng thêm. Né mắt, mày, môi, lỗ mũi, tóc.
+const ACNE_RES = 1024;
+function upSample(a, ws, hs, fx, fy) {   // lấy mẫu song tuyến
+  const x = Math.min(ws - 1, Math.max(0, fx)), y = Math.min(hs - 1, Math.max(0, fy)), x0 = x | 0, y0 = y | 0, x1 = Math.min(ws - 1, x0 + 1), y1 = Math.min(hs - 1, y0 + 1), tx = x - x0, ty = y - y0;
+  return (a[y0 * ws + x0] * (1 - tx) + a[y0 * ws + x1] * tx) * (1 - ty) + (a[y1 * ws + x0] * (1 - tx) + a[y1 * ws + x1] * tx) * ty;
+}
 async function computeAcne(it) {
   if (it.acne || !DESK) return;
-  { const c = await aiExtraLoad(it, 'acne'); if (c) { it.acne = c; return; } }
-  busy(true, 'Đang nhận diện khuôn mặt…'); await ensureAI();
+  { const c = await aiExtraLoad(it, 'acne3'); if (c) { it.acne = c; return; } }
+  const tA = performance.now(); busy(true, 'Đang nhận diện khuôn mặt…'); await ensureAI(); const tB = performance.now(); if (S.skinSt) S.skinSt.nd = (S.skinSt.nd || 0) + tB - tA;
   const faces = S.R ? S.faceInfo || [] : [], out = [], kf = S.W / S.GW;
   const c = document.createElement('canvas'); c.width = S.GW; c.height = S.GH;
   const cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(S.src, 0, 0, S.GW, S.GH);
   for (const [fi, f] of faces.entries()) {
     const [x0, y0, w, h] = faceRect(f); if (w < 32 || h < 32) continue;
-    const px = cx.getImageData(x0, y0, w, h).data, N = w * h, orig = new Uint8Array(3 * N);
-    for (let i = 0; i < N; i++) { orig[i] = px[i * 4]; orig[N + i] = px[i * 4 + 1]; orig[2 * N + i] = px[i * 4 + 2]; }
-    let rgb = orig;
-    for (let pass = 0; pass < 2; pass++) {   // lượt 2 bắt nốt còn sót trong cụm dày
-      busy(true, `Đang xử lý… tái tạo vùng da mụn (mặt ${fi + 1}/${faces.length})`); await frame();
-      const r = await DESK.abpnLocal({ rgb, w, h, thr: pass ? 0.1 : 0.07 });
-      if (S.item !== it) return;
-      if (!r || !r.out) break; rgb = Uint8Array.from(r.out);
-    }
-    if (rgb === orig) continue;
-    let A = new Float32Array(N), any = 0;
+    const sc = Math.min(1, ACNE_RES / Math.max(w, h)), ws = Math.max(32, Math.round(w * sc)), hs = Math.max(32, Math.round(h * sc)), N = ws * hs, kx = ws / w, ky = hs / h;
+    const c2 = document.createElement('canvas'); c2.width = ws; c2.height = hs; const x2 = c2.getContext('2d', { willReadFrequently: true }); x2.imageSmoothingQuality = 'high';
+    x2.drawImage(c, x0, y0, w, h, 0, 0, ws, hs);
+    const ps = x2.getImageData(0, 0, ws, hs).data, orig = new Uint8Array(3 * N);
+    for (let i = 0; i < N; i++) { orig[i] = ps[i * 4]; orig[N + i] = ps[i * 4 + 1]; orig[2 * N + i] = ps[i * 4 + 2]; }
+    busy(true, `Đang xử lý… tái tạo vùng da mụn (mặt ${fi + 1}/${faces.length})`); await frame();
+    const r = await DESK.abpnLocal({ rgb: orig, w: ws, h: hs, thr: 0.07 });
+    if (S.item !== it) return;
+    if (!r || !r.out) continue;
+    let rgb = Uint8Array.from(r.out);
+    const OK = new Float32Array(N);   // da mặt được phép sửa
+    for (let i = 0; i < N; i++) { const x = i % ws, y = (i / ws) | 0, wi = Math.min(S.H - 1, ((y0 + y / ky) * kf) | 0) * S.W + Math.min(S.W - 1, ((x0 + x / kx) * kf) | 0); OK[i] = (S.feat && S.feat[wi] > 0.3) || (S.skin && S.skin[wi] < 0.25) ? 0 : 1; }
+    const A = new Float32Array(N); let any = 0;
     for (let i = 0; i < N; i++) {
-      if (Math.abs(rgb[i] - orig[i]) + Math.abs(rgb[N + i] - orig[N + i]) + Math.abs(rgb[2 * N + i] - orig[2 * N + i]) < 3) continue;
-      const x = i % w, y = (i / w) | 0, wi = Math.min(S.H - 1, ((y0 + y) * kf) | 0) * S.W + Math.min(S.W - 1, ((x0 + x) * kf) | 0);
-      if ((S.feat && S.feat[wi] > 0.3) || (S.skin && S.skin[wi] < 0.25)) continue;
+      if (!OK[i] || Math.abs(rgb[i] - orig[i]) + Math.abs(rgb[N + i] - orig[N + i]) + Math.abs(rgb[2 * N + i] - orig[2 * N + i]) < 3) continue;
       A[i] = 1; any++;
     }
     if (!any) continue;
-    const rr = Math.max(1, Math.round(Math.max(w, h) / 500));   // nới rồi làm mềm viền: trong nốt giữ đủ 100%
-    boxBlur1(A, A, w, h, rr); for (let i = 0; i < N; i++) A[i] = A[i] > 0.001 ? 1 : 0; boxBlur1(A, A, w, h, rr);
-    let bx0 = w, by0 = h, bx1 = -1, by1 = -1;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (A[y * w + x] > 0.004) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
+    // vùng mụn dày + vân sần sẹo mụn quanh đó: làm phẳng (giữ lỗ chân lông và khối sáng tối lớn của mặt)
+    const fwc = f.fw / kf * kx, rd = Math.max(3, Math.round(fwc * 0.03)), D = Float32Array.from(A);
+    boxBlur1(D, D, ws, hs, rd); boxBlur1(D, D, ws, hs, rd);
+    let anyD = false; for (let i = 0; i < N; i++) { D[i] = OK[i] ? Math.min(1, Math.max(0, D[i] * 2.5 - 0.15)) : 0; if (D[i] > 0) anyD = true; }
+    const Dac = Float32Array.from(D);
+    {
+      const Lm = new Float32Array(N); for (let i = 0; i < N; i++) Lm[i] = 0.299 * rgb[i] + 0.587 * rgb[N + i] + 0.114 * rgb[2 * N + i];
+      const a1 = maskedBlur(Lm, OK, ws, hs, Math.max(1, Math.round(fwc * 0.004))), a2 = maskedBlur(Lm, OK, ws, hs, Math.max(2, Math.round(fwc * 0.012)));
+      for (let i = 0; i < N; i++) { const v = a1[i] - a2[i]; a1[i] = v * v; }
+      const E = maskedBlur(a1, OK, ws, hs, Math.max(2, Math.round(fwc * 0.015))), smp = [];
+      for (let i = 0; i < N; i += 7) if (OK[i]) smp.push(E[i]);
+      smp.sort((p, q) => p - q); const med = Math.max(1, smp.length ? smp[smp.length >> 1] : 1);
+      const near = Float32Array.from(A), rn = Math.max(4, Math.round(fwc * 0.08)); boxBlur1(near, near, ws, hs, rn); boxBlur1(near, near, ws, hs, rn);
+      for (let i = 0; i < N; i++) { if (!OK[i]) continue; const rough = Math.min(1, Math.max(0, (E[i] / med - 3) / 4)) * Math.min(1, near[i] * 8); if (rough > D[i]) { D[i] = rough; anyD = true; } }
+    }
+    if (anyD) {
+      const r1 = Math.max(1, Math.round(fwc * 0.004)), r2 = Math.max(3, Math.round(fwc * 0.03)), r3 = Math.max(2, Math.round(fwc * 0.015)), sm = new Uint8ClampedArray(3 * N);
+      for (let ch = 0; ch < 3; ch++) {
+        const I = new Float32Array(N); for (let i = 0; i < N; i++) I[i] = rgb[ch * N + i];
+        const Ls = maskedBlur(I, OK, ws, hs, r1), Lb = maskedBlur(I, OK, ws, hs, r2), Lm2 = maskedBlur(I, OK, ws, hs, r3);
+        for (let i = 0; i < N; i++) { const d = D[i]; if (d <= 0) { sm[ch * N + i] = I[i]; continue; }
+          const base = Lm2[i] + (Lb[i] - Lm2[i]) * Math.min(1, Dac[i] / Math.max(1e-3, d));
+          sm[ch * N + i] = base + (Ls[i] - base) * (1 - 0.85 * d) + (I[i] - Ls[i]) * (1 - 0.3 * d); }
+      }
+      rgb = sm;
+    }
+    const rr = Math.max(1, Math.round(Math.max(ws, hs) / 500));   // nới rồi làm mềm viền nốt
+    boxBlur1(A, A, ws, hs, rr); for (let i = 0; i < N; i++) A[i] = A[i] > 0.001 ? 1 : 0; boxBlur1(A, A, ws, hs, rr);
+    // phần sửa (ảnh nhỏ) → độ phân giải gốc: thêm phần chênh; trong nốt bỏ luôn vân nhỏ của nốt ở ảnh gốc
+    const dl = [0, 1, 2].map(ch => { const a = new Float32Array(N); for (let i = 0; i < N; i++) a[i] = rgb[ch * N + i] - orig[ch * N + i]; return a; });
+    const ol = [0, 1, 2].map(ch => { const a = new Float32Array(N); for (let i = 0; i < N; i++) a[i] = orig[ch * N + i]; return a; });
+    let bx0 = ws, by0 = hs, bx1 = -1, by1 = -1;
+    for (let y = 0; y < hs; y++) for (let x = 0; x < ws; x++) { const i = y * ws + x; if (A[i] > 0.004 || D[i] > 0.004) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; } }
     if (bx1 < 0) continue;
-    const bw = bx1 - bx0 + 1, bh = by1 - by0 + 1, img = new Uint8ClampedArray(bw * bh * 4);
-    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const i = (by0 + y) * w + bx0 + x, j = (y * bw + x) * 4; img[j] = rgb[i]; img[j + 1] = rgb[N + i]; img[j + 2] = rgb[2 * N + i]; img[j + 3] = Math.round(A[i] * 255); }
-    out.push({ rect: [x0 + bx0, y0 + by0, bw, bh], img });
+    const fx0 = Math.max(0, Math.floor((bx0 - 1) / kx)), fy0 = Math.max(0, Math.floor((by0 - 1) / ky)), fx1 = Math.min(w, Math.ceil((bx1 + 2) / kx)), fy1 = Math.min(h, Math.ceil((by1 + 2) / ky));
+    const bw = fx1 - fx0, bh = fy1 - fy0; if (bw < 2 || bh < 2) continue;
+    const full = cx.getImageData(x0 + fx0, y0 + fy0, bw, bh).data, img = new Uint8ClampedArray(bw * bh * 4);
+    for (let y = 0; y < bh; y++) { const sy = (fy0 + y + 0.5) * ky - 0.5;
+      for (let x = 0; x < bw; x++) {
+        const sx = (fx0 + x + 0.5) * kx - 0.5, j = (y * bw + x) * 4, ah = upSample(A, ws, hs, sx, sy), dd = upSample(D, ws, hs, sx, sy);
+        if (ah <= 0.004 && dd <= 0.004) continue;
+        const kh = Math.min(1, 0.8 * ah + 0.3 * dd);
+        for (let ch = 0; ch < 3; ch++) { const v = full[j + ch], hf = v - upSample(ol[ch], ws, hs, sx, sy); img[j + ch] = v + upSample(dl[ch], ws, hs, sx, sy) - hf * kh; }
+        img[j + 3] = 255;
+      }
+    }
+    out.push({ rect: [x0 + fx0, y0 + fy0, bw, bh], img });
   }
-  it.acne = out; aiExtraSave(it, 'acne', out);
+  if (S.skinSt) S.skinSt.mun = (S.skinSt.mun || 0) + performance.now() - tB;
+  it.acne = out; aiExtraSave(it, 'acne3', out);
 }
 function applyAcneLayer(ctx) {
   const it = S.item; if (!it || !it.acne) return;
@@ -7339,6 +7535,8 @@ function syncAiBlem() {
   if (!DESK || !S.item || !S.src) return;
   const key = aiBlemKey(); if (key === (S.aiBlemKey || '')) return;
   if (aiBlemJob) { aiBlemJob.then(() => syncAiBlem()); return; }
+  if (!S.skinT0) { S.skinT0 = performance.now(); S.skinSt = {}; }   // đo thời gian xử lý da
+  S.usedSkin = true;
   aiBlemJob = (async () => {
     const it = S.item;
     try { let k2; do { k2 = aiBlemKey(); if (/(^|\|)A/.test(k2) && !it.acne) await computeAcne(it); if (/(^|\|)K/.test(k2) && !it.aiBlemB) await computeAiBlemBody(it); if (k2.includes('b') && !it.aiBlem) await computeAiBlem(it); if (/w[A-Z]/.test(k2) && !it.wrk) await computeWrinkle(it); if (/(^|\|)H/.test(k2) && !it.hrm) await computeHairRm(it); } while (k2 !== aiBlemKey() && S.item === it); } catch (e) { console.error(e); alert('Lỗi AI: ' + e.message); }
